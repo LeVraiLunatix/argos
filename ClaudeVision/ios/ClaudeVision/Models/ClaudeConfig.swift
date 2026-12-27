@@ -100,8 +100,8 @@ struct ClaudeConfig: Codable {
 
     var hostProblem: String {
         cleanHost.isEmpty
-            ? String(localized: "Enter your Mac's IP address in Settings → Host (it's shown on the dashboard at http://localhost:18790 on your Mac).")
-            : String(localized: "“\(cleanHost)” is this iPhone, not your Mac. Enter your Mac's IP address in Settings → Host (shown on the dashboard).")
+            ? String(localized: "Enter your server's Tailscale name in Settings → Host, or open the setup link from the server.")
+            : String(localized: "“\(cleanHost)” is this iPhone, not your server. Enter your server's Tailscale name in Settings → Host.")
     }
 
     /// Normalized Home Assistant base URL (adds http:// and :8123 when missing).

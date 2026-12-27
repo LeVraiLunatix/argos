@@ -347,12 +347,12 @@
         }
       }
     },
-    "Connect to this Mac?": {
+    "Connect to this server?": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Conectar a esta Mac?"
+            "value": "¿Conectar a este servidor?"
           }
         }
       }
@@ -480,12 +480,12 @@
     "ElevenLabs TTS": {
       "shouldTranslate": false
     },
-    "Enter your Mac's IP address in Settings → Host (it's shown on the dashboard at http://localhost:18790 on your Mac).": {
+    "Enter your server's Tailscale name in Settings → Host, or open the setup link from the server.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe la IP de tu Mac en Configuración → Host (aparece en el dashboard, en http://localhost:18790 en tu Mac)."
+            "value": "Escribe el nombre Tailscale de tu servidor en Configuración → Host, o abre el enlace de configuración del servidor."
           }
         }
       }
@@ -763,18 +763,18 @@
         }
       }
     },
-    "Mac": {
-      "shouldTranslate": false
-    },
-    "Mac IP, e.g. 192.168.1.20": {
+    "Server": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "IP de la Mac, p. ej. 192.168.1.20"
+            "value": "Servidor"
           }
         }
       }
+    },
+    "your-server.tailnet.ts.net": {
+      "shouldTranslate": false
     },
     "Make sure glasses are fully updated (Meta AI app will prompt if needed)": {
       "localizations": {
@@ -1016,12 +1016,12 @@
         }
       }
     },
-    "Optional: your-mac.tailnet.ts.net": {
+    "Optional: another address": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opcional: tu-mac.tailnet.ts.net"
+            "value": "Opcional: otra dirección"
           }
         }
       }
@@ -1572,12 +1572,12 @@
         }
       }
     },
-    "VisionClaude will send what you say and what the glasses see to %@:%@. Only accept a code from your own dashboard.": {
+    "Argos will send what you say and what the glasses see to %@:%@. Only accept a link from your own server.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "VisionClaude le va a mandar lo que digas y lo que vean los lentes a %1$@:%2$@. Acepta solo un código de tu propio dashboard."
+            "value": "Argos le va a mandar lo que digas y lo que vean los lentes a %1$@:%2$@. Acepta solo un enlace de tu propio servidor."
           }
         }
       }
@@ -1662,12 +1662,12 @@
         }
       }
     },
-    "“%@” is this iPhone, not your Mac. Enter your Mac's IP address in Settings → Host (shown on the dashboard).": {
+    "“%@” is this iPhone, not your server. Enter your server's Tailscale name in Settings → Host.": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” es este iPhone, no tu Mac. Escribe la IP de tu Mac en Configuración → Host (aparece en el dashboard)."
+            "value": "“%@” es este iPhone, no tu servidor. Escribe el nombre Tailscale de tu servidor en Configuración → Host."
           }
         }
       }

@@ -107,7 +107,7 @@ struct ContentView: View {
             }
         }
         .alert(
-            "Connect to this Mac?",
+            "Connect to this server?",
             isPresented: Binding(get: { viewModel.pendingSetup != nil },
                                  set: { if !$0 { viewModel.pendingSetup = nil } }),
             presenting: viewModel.pendingSetup
@@ -115,7 +115,7 @@ struct ContentView: View {
             Button("Connect") { viewModel.applyPendingSetup() }
             Button("Cancel", role: .cancel) { viewModel.pendingSetup = nil }
         } message: { link in
-            Text("VisionClaude will send what you say and what the glasses see to \(link.host):\(String(link.port)). Only accept a code from your own dashboard.")
+            Text("Argos will send what you say and what the glasses see to \(link.host):\(String(link.port)). Only accept a link from your own server.")
         }
         .sheet(isPresented: $showSettings) {
             SettingsView(
@@ -237,13 +237,13 @@ struct ContentView: View {
 
     private var topBar: some View {
         HStack(spacing: 8) {
-            // Mac (Claude Code) connection
+            // Server (Claude Code) connection
             HStack(spacing: 6) {
                 Circle()
                     .fill(viewModel.isConnected ? .green : .red)
                     .frame(width: 8, height: 8)
                     .shadow(color: viewModel.isConnected ? .green.opacity(0.5) : .red.opacity(0.5), radius: 4)
-                Text("Mac")
+                Text("Server")
                     .font(.system(size: 12, weight: .semibold, design: .rounded))
                     .foregroundStyle(.white)
             }
