@@ -166,6 +166,9 @@ function logActivity(entry: ActivityEntry) {
   if (activityLog.length > 50) activityLog.length = 50
 }
 
+// `source` ends up in a file name: anything but the two known values would let a token holder write outside the inbox.
+const asSource = (s: unknown): 'iphone' | 'rayban' => (s === 'rayban' ? 'rayban' : 'iphone')
+
 function nextId() { return `vc${Date.now()}-${++seq}` }
 
 function broadcast(m: WireOut) {
@@ -557,7 +560,7 @@ Bun.serve({
         const form = await req.formData()
         const id = String(form.get('id') ?? nextId())
         const text = String(form.get('text') ?? '')
-        const source = (String(form.get('source') ?? 'iphone')) as 'iphone' | 'rayban'
+        const source = asSource(form.get('source'))
         const f = form.get('image') ?? form.get('file')
 
         let image: { path: string; name: string } | undefined
@@ -580,7 +583,7 @@ Bun.serve({
       return (async () => {
         const body = await req.json() as { text?: string; source?: string; id?: string }
         const id = body.id ?? nextId()
-        const source = (body.source ?? 'iphone') as 'iphone' | 'rayban'
+        const source = asSource(body.source)
         const text = body.text ?? ''
         deliver(id, text, source)
         logActivity({ ts: new Date().toISOString(), direction: 'in', source, text: text.slice(0, 100) })
@@ -712,7 +715,7 @@ Bun.serve({
           image?: string  // base64
         }
         const id = msg.id ?? nextId()
-        const source = (msg.source ?? 'iphone') as 'iphone' | 'rayban'
+        const source = asSource(msg.source)
 
         // If image is included as base64, save to disk
         let image: { path: string; name: string } | undefined
@@ -741,7 +744,6 @@ log(`   Health:    http://localhost:${PORT}/health`)
 log(`   Upload:    POST http://localhost:${PORT}/upload`)
 log(`   TTS:       ${ELEVENLABS_KEY ? '✅ ElevenLabs configured' : '❌ No ElevenLabs key'}`)
 log(``)
-log(`   🔐 Channel Token: ${CHANNEL_TOKEN}`)
 log(`   Dashboard:  http://localhost:${PORT}`)
 log(`   Enter token in iOS app → Settings → Channel Token`)
 
