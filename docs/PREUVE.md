@@ -60,7 +60,7 @@ exit
 sudo bash ~/argos-setup/vps/install.sh
 ```
 
-Enfin, obtiens le lien qui configure l'app (il contient le token, ne le partage pas) et ouvre-le sur l'iPhone :
+Enfin, affiche le QR qui configure l'app et scanne-le avec l'appareil photo de l'iPhone (il contient le token, ne le partage pas) :
 
 ```bash
 sudo bash ~/argos-setup/vps/link.sh
