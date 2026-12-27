@@ -45,19 +45,21 @@ struct ClaudeConfig: Codable {
     /// people and the TV say.
     var listenMode: String = "wake"
     var wakeWord: String = "Claude"
-    /// Spoken language, as a locale: "en-US" or "es-MX". Sets speech recognition,
+    /// Spoken language, as a locale: "en-US", "es-MX" or "fr-FR". Sets speech recognition,
     /// the iPhone voice, and Home Assistant's language. It doesn't change the app's
     /// screens, which follow the iPhone's language. First launch: matches the iPhone.
     var language: String = ClaudeConfig.defaultLanguage
 
-    /// "es-MX" when the iPhone's preferred language is Spanish, else "en-US".
+    /// The iPhone's preferred language when we support it, else "en-US".
     static var defaultLanguage: String {
-        (Locale.preferredLanguages.first ?? "en").lowercased().hasPrefix("es") ? "es-MX" : "en-US"
+        let code = String((Locale.preferredLanguages.first ?? "en").prefix(2)).lowercased()
+        return supportedLanguages.first { $0.id.hasPrefix(code) }?.id ?? "en-US"
     }
 
     static let supportedLanguages: [(id: String, name: String)] = [
         ("en-US", "English"),
         ("es-MX", "Español (México)"),
+        ("fr-FR", "Français"),
     ]
 
     /// "en", "es": the language part of `language`.
