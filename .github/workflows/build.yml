@@ -44,6 +44,16 @@ jobs:
             -destination 'generic/platform=iOS' -derivedDataPath build \
             DEVELOPMENT_TEAM="$TEAM_ID" PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
             CODE_SIGNING_ALLOWED=NO build
+      - name: Check what the app says about itself
+        run: |
+          app=ClaudeVision/ios/build/Build/Products/Release-iphoneos/ClaudeVision.app
+          plist_value() { plutil -extract "$1" raw -o - "$app/Info.plist"; }
+          echo "name=$(plist_value CFBundleDisplayName) id=$(plist_value CFBundleIdentifier) MetaAppID=$(plist_value MWDAT.MetaAppID)"
+          echo "frameworks: $(ls "$app/Frameworks" 2>/dev/null | tr '\n' ' ')"
+          [ "$(plist_value CFBundleIdentifier)" = "$BUNDLE_ID" ]
+          [ "$(plist_value MWDAT.TeamID)" = "$TEAM_ID" ]
+          [ "$(plist_value MWDAT.MetaAppID)" = "0" ]
+          [ "$(plist_value MWDAT.AppLinkURLScheme)" = "claudevision://" ]
       - name: Package the IPA
         run: |
           mkdir Payload
