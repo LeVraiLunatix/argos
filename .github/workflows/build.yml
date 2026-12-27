@@ -97,6 +97,12 @@ jobs:
             sleep 12
             xcrun simctl io "$device" screenshot "shots/$1.png"
           }
+          # First launch attached to the console: it shows why the app stops, if it does.
+          xcrun simctl launch --console-pty "$device" com.lvnatixx.argos > shots/console.txt 2>&1 &
+          console=$!
+          sleep 45
+          xcrun simctl io "$device" screenshot shots/premier-lancement.png
+          if kill -0 $console 2>/dev/null; then echo "still running after 45 s" >> shots/console.txt; kill $console; else wait $console; echo "ended with $?" >> shots/console.txt; fi
           shot accueil light ''
           shot accueil-sombre dark ''
           shot assistant light ask
@@ -105,7 +111,8 @@ jobs:
           shot reglages light settings
           # A closed app leaves no screen to look at: keep what it said and why it stopped.
           xcrun simctl spawn "$device" log show --last 5m --style compact \
-            --predicate 'process == "ClaudeVision" AND (messageType == error OR messageType == fault)' | tail -n 200 > shots/log.txt || true
+            --predicate 'eventMessage CONTAINS "com.lvnatixx.argos" OR (process == "ClaudeVision" AND (messageType == error OR messageType == fault))' \
+            | grep -iE 'argos|claudevision' | grep -iE 'crash|exit|terminat|kill|signal|assert|fault|error|fatal' | tail -n 100 > shots/log.txt || true
           sleep 20
           cp ~/Library/Logs/DiagnosticReports/ClaudeVision* shots/ 2>/dev/null || true
       - uses: actions/upload-artifact@v7
