@@ -26,7 +26,8 @@ jobs:
         run: bun install --frozen-lockfile && bun test
 
   ipa:
-    runs-on: macos-26
+    # Intel image (same Xcode): the arm64 runners often fail to pick the job up.
+    runs-on: macos-26-intel
     env:
       TEAM_ID: ${{ inputs.team_id }}
       BUNDLE_ID: ${{ inputs.bundle_id }}
