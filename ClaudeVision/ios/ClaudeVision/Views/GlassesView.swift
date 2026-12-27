@@ -44,7 +44,7 @@ struct GlassesModelView: UIViewRepresentable {
         rim.look(at: .zero, from: [-1.5, 1, -1], relativeTo: nil)
 
         let anchor = AnchorEntity(world: .zero)
-        [pivot, camera, key, rim].forEach(anchor.addChild)
+        for child in [pivot, camera, key, rim] { anchor.addChild(child) }
         view.scene.addAnchor(anchor)
 
         context.coordinator.yaw = yaw
