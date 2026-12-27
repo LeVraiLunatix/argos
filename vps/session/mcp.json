@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "visionclaude": {
+      "command": "/home/argos/.bun/bin/bun",
+      "args": ["run", "/home/argos/argos/ClaudeVision/channel/server.ts"],
+      "env": {
+        "VISIONCLAUDE_HOST": "${ARGOS_HOST:-127.0.0.1}",
+        "VISIONCLAUDE_NO_BROWSER": "1",
+        "VISIONCLAUDE_TZ": "Europe/Paris"
+      }
+    }
+  }
+}

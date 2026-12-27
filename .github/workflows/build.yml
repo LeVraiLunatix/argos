@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Every file the server install copies is in the repository
+        run: grep -o 'argos/vps/session/[A-Za-z0-9._-]*' vps/install.sh | sed 's|^argos/||' | xargs ls
       - uses: oven-sh/setup-bun@v2
       - working-directory: ClaudeVision/channel
         run: bun install --frozen-lockfile && bun test

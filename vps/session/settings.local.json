@@ -1,0 +1,24 @@
+{
+  "enabledMcpjsonServers": ["visionclaude"],
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "disableBypassPermissionsMode": "disable",
+    "allow": [
+      "mcp__visionclaude__reply",
+      "mcp__visionclaude__edit_message",
+      "Read(~/.claude/channels/visionclaude/inbox/**)"
+    ],
+    "deny": [
+      "Bash",
+      "Edit",
+      "Write",
+      "NotebookEdit",
+      "WebFetch",
+      "Task",
+      "Agent",
+      "Read(~/.claude/channels/visionclaude/.env)",
+      "Read(~/.claude/channels/visionclaude/.channel-token)",
+      "Read(~/.claude/.credentials.json)"
+    ]
+  }
+}
