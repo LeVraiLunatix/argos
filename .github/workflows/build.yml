@@ -103,6 +103,11 @@ jobs:
           shot journal light journal
           shot modules light modules
           shot reglages light settings
+          # A closed app leaves no screen to look at: keep what it said and why it stopped.
+          xcrun simctl spawn "$device" log show --last 5m --style compact \
+            --predicate 'process == "ClaudeVision" AND (messageType == error OR messageType == fault)' | tail -n 200 > shots/log.txt || true
+          sleep 20
+          cp ~/Library/Logs/DiagnosticReports/ClaudeVision* shots/ 2>/dev/null || true
       - uses: actions/upload-artifact@v7
         with:
           name: Argos-screenshots
