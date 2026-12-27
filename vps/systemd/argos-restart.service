@@ -1,0 +1,6 @@
+[Unit]
+Description=Fresh Argos session (keeps the context small)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl try-restart argos.service

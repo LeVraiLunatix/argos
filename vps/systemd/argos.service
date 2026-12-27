@@ -1,0 +1,17 @@
+[Unit]
+Description=Argos: glasses Claude Code session
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+User=argos
+Environment=TZ=Europe/Paris
+ExecStart=/home/argos/argos/vps/run.sh
+Restart=always
+RestartSec=15
+NoNewPrivileges=yes
+# The machine runs other services: cap this one.
+MemoryMax=3G
+
+[Install]
+WantedBy=multi-user.target
