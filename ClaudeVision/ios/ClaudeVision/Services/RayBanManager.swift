@@ -18,6 +18,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
 
     let sourceType: FrameSourceType = .rayBan
 
+    /// Set once the SDK accepted `configure()`: touching `Wearables.shared` without it kills the app.
+    static var sdkReady = false
+    private static var sdkError: String { "Le SDK des lunettes n'a pas démarré. Ferme puis rouvre Argos." }
+
     // MARK: - State
 
     @Published var glassesName: String = String(localized: "Not Connected")
@@ -81,6 +85,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - Registration (MUST complete before streaming)
 
     func startMonitoringRegistration() {
+        guard Self.sdkReady else { return }
         let wearables = Wearables.shared
         registrationTask = Task { @MainActor in
             for await state in wearables.registrationStateStream() {
@@ -122,6 +127,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     }
 
     func register() async {
+        guard Self.sdkReady else {
+            connectionStatus = .error(Self.sdkError)
+            return
+        }
         guard !isRegistered else {
             print("[RayBan] Already registered")
             return
@@ -140,6 +149,10 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     // MARK: - FrameSource Implementation
 
     func start() throws {
+        guard Self.sdkReady else {
+            connectionStatus = .error(Self.sdkError)
+            return
+        }
         guard !isRunning, deviceSelector == nil else { return }
 
         let wearables = Wearables.shared
