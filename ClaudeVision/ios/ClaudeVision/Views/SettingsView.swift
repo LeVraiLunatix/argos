@@ -10,7 +10,6 @@ struct SettingsView: View {
     let onConnect: () -> Void
     let onConnectGlasses: () -> Void
     var onPreviewVoice: (() -> Void)? = nil
-    @Environment(\.dismiss) private var dismiss
     @State private var testResult: String?
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
@@ -19,8 +18,7 @@ struct SettingsView: View {
     @State private var haTestResult: String?
     @State private var haVoices: [(id: String, name: String)] = []
 
-    // Anthropic brand accent
-    private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
+    private let accentColor = Theme.blue
 
     var body: some View {
         NavigationStack {
@@ -51,17 +49,10 @@ struct SettingsView: View {
                 AddCustomModeView(modeManager: modeManager)
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                    .fontWeight(.semibold)
-                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         onConnect()
-                        dismiss()
                     } label: {
                         Text("Connect")
                             .fontWeight(.semibold)

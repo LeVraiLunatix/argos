@@ -5,7 +5,7 @@ options:
   # (ClaudeVision/Localizable.xcstrings and InfoPlist.xcstrings).
   developmentLanguage: en
   deploymentTarget:
-    iOS: "17.2"
+    iOS: "26.0"
   xcodeVersion: "26.4"
 
 # Your Team ID, bundle ID and Wi-Fi option live in Config/Local.xcconfig

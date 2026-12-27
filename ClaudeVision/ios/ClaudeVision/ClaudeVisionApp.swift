@@ -14,8 +14,7 @@ struct ClaudeVisionApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
-                .preferredColorScheme(.dark)
+            RootView()
                 .onOpenURL { url in
                     // Setup QR from the Mac's dashboard: claudevision://setup?host=…&port=…&token=…
                     // (don't log the URL: it carries the channel token)

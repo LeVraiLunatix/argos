@@ -57,6 +57,7 @@ jobs:
           [ "$(plist_value MWDAT.TeamID)" = "$TEAM_ID" ]
           [ "$(plist_value MWDAT.MetaAppID)" = "0" ]
           [ "$(plist_value MWDAT.AppLinkURLScheme)" = "claudevision://" ]
+          test -f "$app/glasses.usdz"
       - name: Package the IPA
         run: |
           mkdir Payload
@@ -67,3 +68,42 @@ jobs:
           name: Argos-ipa
           path: Argos.ipa
           if-no-files-found: error
+
+  # What the screens look like, without an iPhone: the app in the simulator.
+  screenshots:
+    runs-on: macos-26-intel
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen
+      - name: Build for the simulator
+        working-directory: ClaudeVision/ios
+        run: |
+          xcodegen generate
+          xcodebuild -project ClaudeVision.xcodeproj -scheme ClaudeVision -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            ARCHS=x86_64 PRODUCT_BUNDLE_IDENTIFIER=com.lvnatixx.argos CODE_SIGNING_ALLOWED=NO build
+      - name: Take screenshots
+        run: |
+          device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone 17 ' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" ClaudeVision/ios/build/Build/Products/Debug-iphonesimulator/ClaudeVision.app
+          xcrun simctl status_bar "$device" override --time 9:41 --batteryLevel 100
+          mkdir shots
+          shot() { # name appearance tab
+            xcrun simctl ui "$device" appearance "$2"
+            xcrun simctl terminate "$device" com.lvnatixx.argos 2>/dev/null || true
+            xcrun simctl launch "$device" com.lvnatixx.argos -tab "$3" -AppleLanguages '(fr)' -AppleLocale fr_FR
+            sleep 12
+            xcrun simctl io "$device" screenshot "shots/$1.png"
+          }
+          shot accueil light ''
+          shot accueil-sombre dark ''
+          shot assistant light ask
+          shot journal light journal
+          shot modules light modules
+          shot reglages light settings
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Argos-screenshots
+          path: shots

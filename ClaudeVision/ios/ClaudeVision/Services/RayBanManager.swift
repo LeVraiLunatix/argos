@@ -27,6 +27,9 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     /// Glasses battery percent and charging, live from the SDK (nil until known).
     @Published var batteryLevel: Int?
     @Published var isCharging: Bool = false
+    @Published private(set) var donState: DonState = .unknown
+    @Published private(set) var hingeState: HingeState = .unknown
+    @Published private(set) var thermalLevel: ThermalLevel = .unknown
     private var batteryToken: (any AnyListenerToken)?
 
     // DAT SDK 1.x: DeviceSession -> Camera -> Stream
@@ -163,7 +166,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
                 self.hasActiveDevice = device != nil
                 self.glassesName = device != nil ? "Ray-Ban Meta" : String(localized: "No Device")
                 print("[RayBan] Active device: \(device != nil)")
-                if let id = device { self.logDevice(id); self.watchBattery(id) }
+                if let id = device { self.logDevice(id); self.watchBattery(id) } else { self.forgetDeviceState() }
                 if device != nil && self.deviceSession == nil {
                     await self.waitForAudioToSettle()
                     if self.deviceSession == nil, self.deviceSelector === selector {
@@ -196,11 +199,17 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         guard let d = Wearables.shared.deviceForIdentifier(id) else { return }
         batteryLevel = d.batteryLevel
         isCharging = d.chargingState == .charging
+        donState = d.donState
+        hingeState = d.hingeState
+        thermalLevel = d.thermalLevel
         print("[RayBan] Battery: \(d.batteryLevel.map { "\($0)%" } ?? "unknown")\(isCharging ? " (charging)" : "")")
         batteryToken = d.addDeviceStateListener { [weak self] state in
             Task { @MainActor [weak self] in
                 self?.batteryLevel = state.batteryLevel
                 self?.isCharging = state.chargingState == .charging
+                self?.donState = state.donState
+                self?.hingeState = state.hingeState
+                self?.thermalLevel = state.thermalLevel
             }
         }
     }
@@ -569,6 +578,17 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         latestImage = nil
         glassesName = String(localized: "Not Connected")
         hasActiveDevice = false
+        forgetDeviceState()
+    }
+
+    /// Without the glasses nothing is known: never show an old value as current.
+    private func forgetDeviceState() {
+        batteryToken = nil
+        batteryLevel = nil
+        isCharging = false
+        donState = .unknown
+        hingeState = .unknown
+        thermalLevel = .unknown
     }
 
     func consumeFrame() -> Data? {
