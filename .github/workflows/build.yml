@@ -71,7 +71,8 @@ jobs:
 
   # What the screens look like, without an iPhone: the app in the simulator.
   screenshots:
-    runs-on: macos-26-intel
+    # Apple silicon: RealityKit needs a GPU, which the Intel virtual machines lack.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v7
       - run: brew install xcodegen
@@ -81,7 +82,7 @@ jobs:
           xcodegen generate
           xcodebuild -project ClaudeVision.xcodeproj -scheme ClaudeVision -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            ARCHS=x86_64 PRODUCT_BUNDLE_IDENTIFIER=com.lvnatixx.argos CODE_SIGNING_ALLOWED=NO build
+            ARCHS=arm64 PRODUCT_BUNDLE_IDENTIFIER=com.lvnatixx.argos CODE_SIGNING_ALLOWED=NO build
       - name: Take screenshots
         run: |
           device=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone 17 ' | grep -oE '[0-9A-F-]{36}')
