@@ -74,7 +74,7 @@ struct GlassesBanner: View {
 
     var body: some View {
         GeometryReader { proxy in
-            GlassesModelView(yaw: yaw)
+            model
                 .frame(width: 280, height: 150)
                 .scaleEffect(settled ? 0.5 : 1)
                 .position(settled ? CGPoint(x: proxy.size.width - 70, y: 38) : CGPoint(x: proxy.size.width / 2, y: 190))
@@ -88,6 +88,15 @@ struct GlassesBanner: View {
                 .accessibilityLabel("Rejouer l'animation des lunettes")
         }
         .onAppear { if !settled { play() } }
+    }
+
+    @ViewBuilder private var model: some View {
+        // RealityKit crashes in the simulator of the GPU-less Intel machines that take the CI screenshots.
+        #if targetEnvironment(simulator) && arch(x86_64)
+        Image(systemName: "eyeglasses").font(.system(size: 110, weight: .thin)).foregroundStyle(Theme.blue)
+        #else
+        GlassesModelView(yaw: yaw)
+        #endif
     }
 
     private func play() {
