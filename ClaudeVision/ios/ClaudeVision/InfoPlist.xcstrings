@@ -16,6 +16,12 @@
             "state" : "translated",
             "value" : "Argos"
           }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos"
+          }
         }
       }
     },
@@ -26,13 +32,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude uses Bluetooth to connect to Meta Ray-Ban Smart Glasses."
+            "value" : "Argos uses Bluetooth to connect to Meta Ray-Ban Smart Glasses."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude usa Bluetooth para conectarse a los lentes inteligentes Meta Ray-Ban."
+            "value" : "Argos usa Bluetooth para conectarse a los lentes inteligentes Meta Ray-Ban."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos utilise le Bluetooth pour se connecter à tes lunettes Meta Ray-Ban."
           }
         }
       }
@@ -44,13 +56,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude uses Bluetooth to receive audio from Meta Ray-Ban Smart Glasses."
+            "value" : "Argos uses Bluetooth to receive audio from Meta Ray-Ban Smart Glasses."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude usa Bluetooth para recibir el audio de los lentes inteligentes Meta Ray-Ban."
+            "value" : "Argos usa Bluetooth para recibir el audio de los lentes inteligentes Meta Ray-Ban."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos utilise le Bluetooth pour recevoir le son de tes lunettes Meta Ray-Ban."
           }
         }
       }
@@ -62,13 +80,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude needs camera access to capture frames for Claude's visual analysis."
+            "value" : "Argos needs camera access to capture frames for Claude's visual analysis."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude necesita acceso a la cámara para capturar imágenes que Claude analiza."
+            "value" : "Argos necesita acceso a la cámara para capturar imágenes que Claude analiza."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos a besoin de la caméra pour prendre les photos que Claude analyse."
           }
         }
       }
@@ -80,13 +104,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude connects to the Claude Gateway server on your local network."
+            "value" : "Argos connects to the Claude Gateway server on your local network."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude se conecta al servidor Claude Gateway en tu red local."
+            "value" : "Argos se conecta al servidor Claude Gateway en tu red local."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos se connecte à ton serveur sur le réseau local."
           }
         }
       }
@@ -98,13 +128,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude needs microphone access for voice conversations with Claude."
+            "value" : "Argos needs microphone access for voice conversations with Claude."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude necesita acceso al micrófono para que converses con Claude por voz."
+            "value" : "Argos necesita acceso al micrófono para que converses con Claude por voz."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos a besoin du micro pour que tu parles avec Claude."
           }
         }
       }
@@ -116,13 +152,19 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "VisionClaude uses speech recognition to transcribe your voice for Claude."
+            "value" : "Argos uses speech recognition to transcribe your voice for Claude."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "VisionClaude usa el reconocimiento de voz para transcribir lo que le dices a Claude."
+            "value" : "Argos usa el reconocimiento de voz para transcribir lo que le dices a Claude."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos transcrit ta voix pour l'envoyer à Claude."
           }
         }
       }

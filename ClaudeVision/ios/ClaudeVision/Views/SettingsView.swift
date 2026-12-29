@@ -598,7 +598,7 @@ struct SettingsView: View {
             HStack(spacing: 14) {
                 settingIcon("ear", color: .green)
                 Picker("Listen", selection: $config.listenMode) {
-                    Text("Hey Claude").tag("wake")
+                    Text("Wake Word").tag("wake")
                     Text("Always").tag("always")
                     Text("Button only").tag("manual")
                 }
@@ -609,7 +609,7 @@ struct SettingsView: View {
                     settingIcon("text.bubble", color: .green)
                     Text("Wake Word")
                     Spacer()
-                    TextField("Claude", text: $config.wakeWord)
+                    TextField("Argos", text: $config.wakeWord)
                         .multilineTextAlignment(.trailing)
                         .autocorrectionDisabled()
                         .foregroundStyle(.secondary)
@@ -1018,12 +1018,11 @@ struct RayBanInstructionsView: View {
 
                     Divider()
 
-                    sectionHeader("Step 3: Connect in VisionClaude", icon: "eyeglasses")
-                    stepView(8, "Return to VisionClaude")
-                    stepView(9, "Tap \"Connect Glasses via Meta AI\" and approve VisionClaude in the Meta AI app")
-                    stepView(10, "Back in VisionClaude, set Camera Source to Meta Ray-Ban")
-                    stepView(11, "The first time, Meta AI asks for camera permission — tap Allow. Wear the glasses with the arms unfolded")
-                    stepView(12, "Once connected, the camera feed from your glasses will appear in VisionClaude")
+                    sectionHeader("Step 3: Connect in Argos", icon: "eyeglasses")
+                    stepView(8, "Return to Argos")
+                    stepView(9, "Tap \"Connect Glasses via Meta AI\" and approve Argos in the Meta AI app")
+                    stepView(10, "The first time, Meta AI asks for camera permission — tap Allow. Wear the glasses with the arms unfolded")
+                    stepView(11, "Once connected, the camera feed from your glasses will appear in Argos")
 
                     Divider()
 
@@ -1032,7 +1031,7 @@ struct RayBanInstructionsView: View {
                     bulletPoint("Registration fails: check Developer Mode is still ON in Meta AI (updates can turn it off). Meta AI keeps one Developer Mode app at a time")
                     bulletPoint("No device found: glasses powered on, arms unfolded, connected to this iPhone in Meta AI")
                     bulletPoint("Glasses need update: open Meta AI and install the firmware update (Meta's SDK needs glasses firmware V130+)")
-                    bulletPoint("App won't open after a week: free Apple IDs re-sign every 7 days — re-run ./setup.sh with the iPhone plugged in")
+                    bulletPoint("App won't open after a week: a free Apple ID signature lasts 7 days — refresh Argos in AltStore")
                     linkButton("DAT Developer Docs", url: "https://wearables.developer.meta.com/docs/develop/")
                     linkButton("Meta SDK on GitHub", url: "https://github.com/meta/meta-wearables-dat-ios")
 

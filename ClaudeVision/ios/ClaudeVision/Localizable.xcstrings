@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "«Device unavailable» o «la sesión se sigue deteniendo»: apaga y enciende los lentes con el interruptor y vuelve a seleccionar Meta Ray-Ban"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« Appareil indisponible » ou « la session s'arrête » : éteins puis rallume les lunettes avec l'interrupteur, et resélectionne Meta Ray-Ban"
+          }
         }
       }
     },
@@ -30,6 +36,12 @@
             "state": "translated",
             "value": "Foto real de los lentes, más nítida; tarda un poco más"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une vraie photo prise par les lunettes, plus nette ; un peu plus lent"
+          }
         }
       }
     },
@@ -40,6 +52,12 @@
             "state": "translated",
             "value": "Un pulso suave en los lentes hasta que Claude contesta"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un battement discret dans les lunettes jusqu'à la réponse"
+          }
         }
       }
     },
@@ -49,6 +67,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Token de acceso"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton d'accès"
           }
         }
       }
@@ -70,6 +94,12 @@
             "state": "translated",
             "value": "Agrega la dirección y el token"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajoute l'adresse et le jeton"
+          }
         }
       }
     },
@@ -90,6 +120,12 @@
             "state": "translated",
             "value": "Dirección"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse"
+          }
         }
       }
     },
@@ -99,6 +135,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Siempre"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours"
           }
         }
       }
@@ -123,16 +165,6 @@
         }
       }
     },
-    "Approve VisionClaude in the Meta AI app (Settings → Connect Glasses via Meta AI).": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aprueba VisionClaude en la app Meta AI (Configuración → Conectar lentes con Meta AI)."
-          }
-        }
-      }
-    },
     "Audio input not ready — try again": {
       "localizations": {
         "es": {
@@ -140,12 +172,24 @@
             "state": "translated",
             "value": "La entrada de audio no está lista; inténtalo de nuevo"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le micro n'est pas prêt, réessaie"
+          }
         }
       }
     },
     "Auto": {
       "localizations": {
         "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto"
+          }
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
             "value": "Auto"
@@ -161,6 +205,12 @@
             "state": "translated",
             "value": "fuera"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "extérieur"
+          }
         }
       }
     },
@@ -171,15 +221,11 @@
             "state": "translated",
             "value": "Host fuera de casa"
           }
-        }
-      }
-    },
-    "Back in VisionClaude, set Camera Source to Meta Ray-Ban": {
-      "localizations": {
-        "es": {
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "De vuelta en VisionClaude, elige Meta Ray-Ban como fuente de cámara"
+            "value": "Hôte extérieur"
           }
         }
       }
@@ -191,6 +237,12 @@
             "state": "translated",
             "value": "Solo botón"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bouton seulement"
+          }
         }
       }
     },
@@ -200,6 +252,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cámara"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caméra"
           }
         }
       }
@@ -230,6 +288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Se negó el permiso de la cámara. Otórgalo en la app Meta AI."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accès à la caméra refusé. Autorise-le dans l'app Meta AI."
           }
         }
       }
@@ -281,6 +345,12 @@
             "state": "translated",
             "value": "No responde"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Injoignable"
+          }
         }
       }
     },
@@ -301,6 +371,12 @@
             "state": "translated",
             "value": "Token del canal"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton"
+          }
         }
       }
     },
@@ -313,6 +389,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Claude nunca toma fotos, ni aunque presiones dos veces."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune photo, même avec un double appui."
           }
         }
       }
@@ -334,6 +416,12 @@
             "state": "translated",
             "value": "Conectar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se connecter"
+          }
         }
       }
     },
@@ -343,6 +431,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectar lentes con Meta AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecter les lunettes avec Meta AI"
           }
         }
       }
@@ -364,6 +458,12 @@
             "state": "translated",
             "value": "Conectado"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecté"
+          }
         }
       }
     },
@@ -373,6 +473,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Conectando..."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion…"
           }
         }
       }
@@ -384,6 +490,12 @@
             "state": "translated",
             "value": "¡Copiado!"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copié"
+          }
         }
       }
     },
@@ -393,6 +505,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No se pudo iniciar la cámara de los lentes. Inténtalo de nuevo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d'ouvrir la caméra des lunettes. Réessaie."
           }
         }
       }
@@ -414,6 +532,12 @@
             "state": "translated",
             "value": "Documentación de DAT para desarrolladores"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Documentation développeur Meta"
+          }
         }
       }
     },
@@ -423,6 +547,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Configuración del Modo de desarrollador"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer le mode développeur"
           }
         }
       }
@@ -434,6 +564,12 @@
             "state": "translated",
             "value": "Desconectado"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déconnecté"
+          }
         }
       }
     },
@@ -444,6 +580,12 @@
             "state": "translated",
             "value": "Listo"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
         }
       }
     },
@@ -453,6 +595,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Descargar la app Meta AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Télécharger l'app Meta AI"
           }
         }
       }
@@ -487,6 +635,12 @@
             "state": "translated",
             "value": "Escribe el nombre Tailscale de tu servidor en Configuración → Host, o abre el enlace de configuración del servidor."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indique le nom Tailscale de ton serveur dans Réglages → Hôte, ou ouvre le lien de configuration du serveur."
+          }
         }
       }
     },
@@ -497,6 +651,12 @@
             "state": "translated",
             "value": "Error: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreur : %@"
+          }
         }
       }
     },
@@ -506,6 +666,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cada pregunta lleva foto. Contesta más rápido, pero gasta más batería y la luz de los lentes queda prendida."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une photo à chaque question. Plus rapide, mais consomme plus et la lumière des lunettes reste allumée."
           }
         }
       }
@@ -537,6 +703,12 @@
             "state": "translated",
             "value": "Falló"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échec"
+          }
         }
       }
     },
@@ -546,6 +718,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sigue los pasos de vinculación en la app para conectar tus lentes por Bluetooth"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suis l'appairage dans l'app pour connecter les lunettes en Bluetooth"
           }
         }
       }
@@ -567,6 +745,12 @@
             "state": "translated",
             "value": "Conexión al gateway"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur"
+          }
         }
       }
     },
@@ -576,6 +760,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "El gateway responde"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur répond"
           }
         }
       }
@@ -587,6 +777,12 @@
             "state": "translated",
             "value": "Los lentes necesitan una actualización de firmware; actualízalos en la app Meta AI."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour des lunettes nécessaire : fais-la dans l'app Meta AI."
+          }
         }
       }
     },
@@ -596,6 +792,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Los lentes necesitan actualización: abre Meta AI e instala la actualización de firmware (el SDK de Meta requiere firmware V130 o posterior)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunettes à mettre à jour : ouvre Meta AI et installe la mise à jour (il faut la version V130 ou plus)"
           }
         }
       }
@@ -607,6 +809,12 @@
             "state": "translated",
             "value": "Lentes vinculados y conectados con la app Meta AI"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunettes appairées et connectées dans Meta AI"
+          }
         }
       }
     },
@@ -616,6 +824,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La sesión de los lentes se sigue deteniendo. Apaga y enciende los lentes con el interruptor, revisa el Modo de desarrollador en Meta AI y vuelve a seleccionar Meta Ray-Ban."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La session des lunettes s'arrête sans cesse. Éteins puis rallume-les, vérifie le mode développeur dans Meta AI, puis resélectionne Meta Ray-Ban."
           }
         }
       }
@@ -637,6 +851,12 @@
             "state": "translated",
             "value": "Fotos en alta calidad"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photos haute qualité"
+          }
         }
       }
     },
@@ -648,14 +868,34 @@
             "state": "translated",
             "value": "casa"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "maison"
+          }
         }
       }
     },
     "Home Assistant": {
-      "shouldTranslate": false
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home Assistant"
+          }
+        }
+      }
     },
     "Host": {
-      "shouldTranslate": false
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hôte"
+          }
+        }
+      }
     },
     "Icon": {
       "localizations": {
@@ -674,6 +914,12 @@
             "state": "translated",
             "value": "En la app Meta AI, ve a:\nConfiguración → Información de la app y toca 5 veces el número de versión"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Meta AI, va dans :\nRéglages → Infos sur l'app, puis touche 5 fois le numéro de version"
+          }
         }
       }
     },
@@ -684,14 +930,34 @@
             "state": "translated",
             "value": "Respuesta no válida del servidor"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse illisible du serveur"
+          }
         }
       }
     },
     "iPhone": {
-      "shouldTranslate": false
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        }
+      }
     },
     "iPhone / ElevenLabs": {
-      "shouldTranslate": false
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone / ElevenLabs"
+          }
+        }
+      }
     },
     "JPEG Quality": {
       "localizations": {
@@ -710,6 +976,12 @@
             "state": "translated",
             "value": "Escuchar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Écoute"
+          }
         }
       }
     },
@@ -719,6 +991,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Escuchando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'écoute"
           }
         }
       }
@@ -740,6 +1018,12 @@
             "state": "translated",
             "value": "token de larga duración"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jeton longue durée"
+          }
         }
       }
     },
@@ -749,6 +1033,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mira cuando lo pides («¿qué es esto?», «mira») o presionas dos veces, y luego se apaga."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regarde quand tu le demandes (« c'est quoi ? », « regarde ») ou avec un double appui, puis s'éteint."
           }
         }
       }
@@ -783,6 +1073,12 @@
             "state": "translated",
             "value": "Asegúrate de que los lentes estén actualizados (la app Meta AI te avisará si hace falta)"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifie que les lunettes sont à jour (Meta AI le propose si besoin)"
+          }
         }
       }
     },
@@ -803,6 +1099,12 @@
             "state": "translated",
             "value": "App Meta AI instalada en este iPhone"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app Meta AI installée sur cet iPhone"
+          }
         }
       }
     },
@@ -812,6 +1114,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lentes Meta Ray-Ban"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lunettes Meta Ray-Ban"
           }
         }
       }
@@ -823,6 +1131,12 @@
             "state": "translated",
             "value": "Configuración de Meta Ray-Ban"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparer les lunettes"
+          }
         }
       }
     },
@@ -832,6 +1146,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lentes inteligentes Meta Ray-Ban o lentes Ray-Ban Display"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Des lunettes Ray-Ban Meta ou Ray-Ban Display"
           }
         }
       }
@@ -843,6 +1163,12 @@
             "state": "translated",
             "value": "SDK de Meta en GitHub"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le SDK Meta sur GitHub"
+          }
         }
       }
     },
@@ -853,6 +1179,12 @@
             "state": "translated",
             "value": "Estos lentes requieren una actualización del SDK de Meta."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ces lunettes demandent une version plus récente du SDK Meta."
+          }
         }
       }
     },
@@ -862,6 +1194,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Micrófono: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Micro : %@"
           }
         }
       }
@@ -903,6 +1241,12 @@
             "state": "translated",
             "value": "No hay cámara disponible en este dispositivo"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune caméra sur cet appareil"
+          }
         }
       }
     },
@@ -913,6 +1257,12 @@
             "state": "translated",
             "value": "Sin dispositivo"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun appareil"
+          }
         }
       }
     },
@@ -922,6 +1272,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "No encuentra los lentes: deben estar encendidos, con las patillas abiertas y conectados a este iPhone en Meta AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun appareil trouvé : lunettes allumées, branches dépliées, connectées à cet iPhone dans Meta AI"
           }
         }
       }
@@ -943,6 +1299,12 @@
             "state": "translated",
             "value": "Normal"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale"
+          }
         }
       }
     },
@@ -953,6 +1315,12 @@
             "state": "translated",
             "value": "Sin conectar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non connecté"
+          }
         }
       }
     },
@@ -962,6 +1330,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sin registrar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non autorisé"
           }
         }
       }
@@ -983,15 +1357,11 @@
             "state": "translated",
             "value": "Apagada"
           }
-        }
-      }
-    },
-    "Once connected, the camera feed from your glasses will appear in VisionClaude": {
-      "localizations": {
-        "es": {
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya conectados, el video de la cámara de tus lentes aparecerá en VisionClaude"
+            "value": "Jamais"
           }
         }
       }
@@ -1013,6 +1383,12 @@
             "state": "translated",
             "value": "Abre la app Meta AI en tu iPhone"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre l'app Meta AI sur ton iPhone"
+          }
         }
       }
     },
@@ -1022,6 +1398,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opcional: otra dirección"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Facultatif : autre adresse"
           }
         }
       }
@@ -1033,6 +1415,12 @@
             "state": "translated",
             "value": "Vinculados"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appairées"
+          }
         }
       }
     },
@@ -1042,6 +1430,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "pega el token"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "coller le jeton"
           }
         }
       }
@@ -1053,11 +1447,24 @@
             "state": "translated",
             "value": "Pausa antes de enviar"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Silence avant envoi"
+          }
         }
       }
     },
     "Port": {
-      "shouldTranslate": false
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Port"
+          }
+        }
+      }
     },
     "Prerequisites": {
       "localizations": {
@@ -1065,6 +1472,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Requisitos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu'il faut"
           }
         }
       }
@@ -1075,6 +1488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Presiona para hablar"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Appuie pour parler"
           }
         }
       }
@@ -1106,6 +1525,12 @@
             "state": "translated",
             "value": "Configurar Ray-Ban"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparer les lunettes"
+          }
         }
       }
     },
@@ -1115,6 +1540,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Listo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt"
           }
         }
       }
@@ -1136,6 +1567,12 @@
             "state": "translated",
             "value": "Registrado"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisé"
+          }
         }
       }
     },
@@ -1145,6 +1582,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Registro"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisation Meta"
           }
         }
       }
@@ -1156,6 +1599,12 @@
             "state": "translated",
             "value": "Falló el registro: %@"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorisation refusée : %@"
+          }
         }
       }
     },
@@ -1165,6 +1614,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Falla el registro: revisa que el Modo de desarrollador siga activado en Meta AI (las actualizaciones pueden desactivarlo). Meta AI solo admite una app en Modo de desarrollador a la vez"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'autorisation échoue : vérifie que le mode développeur est toujours activé dans Meta AI (une mise à jour peut le couper). Meta AI n'accepte qu'une app à la fois en mode développeur"
           }
         }
       }
@@ -1176,15 +1631,11 @@
             "state": "translated",
             "value": "Reinicia tus lentes con el interruptor: apágalos, espera 5 segundos y enciéndelos"
           }
-        }
-      }
-    },
-    "Return to VisionClaude": {
-      "localizations": {
-        "es": {
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regresa a VisionClaude"
+            "value": "Redémarre les lunettes avec l'interrupteur : éteins, attends 5 secondes, rallume"
           }
         }
       }
@@ -1216,6 +1667,12 @@
             "state": "translated",
             "value": "Di «Oye Claude». Para una voz más natural, descarga una voz mejorada en español en Configuración → Accesibilidad → Contenido hablado (o Contenido leído) → Voces → Español."
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dis « Oye Claude ». Pour une voix plus naturelle, télécharge une voix espagnole améliorée dans Réglages → Accessibilité → Contenu énoncé → Voix → Espagnol."
+          }
         }
       }
     },
@@ -1225,6 +1682,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Error del servidor (%lld): %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreur du serveur (%lld) : %@"
           }
         }
       }
@@ -1239,6 +1702,12 @@
             "state": "translated",
             "value": "Configuración"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
         }
       }
     },
@@ -1248,6 +1717,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Instrucciones de configuración"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode d'emploi"
           }
         }
       }
@@ -1259,6 +1734,12 @@
             "state": "translated",
             "value": "Inicia sesión con tu cuenta de Meta"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecte-toi avec ton compte Meta"
+          }
         }
       }
     },
@@ -1268,6 +1749,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sonido mientras piensa"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Son pendant la réflexion"
           }
         }
       }
@@ -1289,6 +1776,12 @@
             "state": "translated",
             "value": "Hablando"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je réponds"
+          }
         }
       }
     },
@@ -1299,6 +1792,12 @@
             "state": "translated",
             "value": "Velocidad de voz"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitesse de la voix"
+          }
         }
       }
     },
@@ -1308,6 +1807,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idioma de voz"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Langue parlée"
           }
         }
       }
@@ -1329,6 +1834,12 @@
             "state": "translated",
             "value": "Paso 1: Vincula tus lentes"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 1 : appairer les lunettes"
+          }
         }
       }
     },
@@ -1339,15 +1850,11 @@
             "state": "translated",
             "value": "Paso 2: Activa el Modo de desarrollador"
           }
-        }
-      }
-    },
-    "Step 3: Connect in VisionClaude": {
-      "localizations": {
-        "es": {
+        },
+        "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paso 3: Conecta en VisionClaude"
+            "value": "Étape 2 : activer le mode développeur"
           }
         }
       }
@@ -1358,6 +1865,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Video: %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flux : %@"
           }
         }
       }
@@ -1382,22 +1895,18 @@
         }
       }
     },
-    "Tap \"Connect Glasses via Meta AI\" and approve VisionClaude in the Meta AI app": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca «Conectar lentes con Meta AI» y aprueba VisionClaude en la app Meta AI"
-          }
-        }
-      }
-    },
     "Tap Connect to establish a session": {
       "localizations": {
         "es": {
           "stringUnit": {
             "state": "translated",
             "value": "Toca Conectar para iniciar una sesión"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche Se connecter pour ouvrir la session"
           }
         }
       }
@@ -1439,6 +1948,12 @@
             "state": "translated",
             "value": "Probar conexión"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester la connexion"
+          }
         }
       }
     },
@@ -1448,6 +1963,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Probar Home Assistant"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tester Home Assistant"
           }
         }
       }
@@ -1459,6 +1980,12 @@
             "state": "translated",
             "value": "La primera vez, Meta AI pide permiso para usar la cámara: toca Permitir. Ponte los lentes con las patillas abiertas"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La première fois, Meta AI demande l'accès à la caméra : autorise-le. Porte les lunettes, branches dépliées"
+          }
         }
       }
     },
@@ -1468,6 +1995,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pensando"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je réfléchis"
           }
         }
       }
@@ -1489,6 +2022,12 @@
             "state": "translated",
             "value": "Token rechazado"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeton refusé"
+          }
         }
       }
     },
@@ -1498,6 +2037,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Solución de problemas"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cas de problème"
           }
         }
       }
@@ -1509,6 +2054,12 @@
             "state": "translated",
             "value": "Probar primero con Home Assistant"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essayer Home Assistant d'abord"
+          }
         }
       }
     },
@@ -1519,6 +2070,12 @@
             "state": "translated",
             "value": "Proveedor de voz"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix fournie par"
+          }
         }
       }
     },
@@ -1528,6 +2085,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Activa el Modo de desarrollador para tus lentes (se puede desactivar después de actualizar Meta AI o el firmware)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active le mode développeur pour tes lunettes (il peut se couper après une mise à jour)"
           }
         }
       }
@@ -1559,6 +2122,12 @@
             "state": "translated",
             "value": "Falló la subida"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'envoi a échoué"
+          }
         }
       }
     },
@@ -1589,6 +2158,12 @@
             "state": "translated",
             "value": "Voz"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix"
+          }
         }
       }
     },
@@ -1598,6 +2173,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Voz y habla"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voix"
           }
         }
       }
@@ -1609,6 +2190,12 @@
             "state": "translated",
             "value": "Esperando la palabra de activación"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J'attends « Dis Argos »"
+          }
         }
       }
     },
@@ -1618,6 +2205,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Palabra de activación"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mot d'activation"
           }
         }
       }
@@ -1659,6 +2252,12 @@
             "state": "translated",
             "value": "Tus lentes necesitan una actualización de software de Meta. Abriendo Meta AI…"
           }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tes lunettes ont besoin d'une mise à jour. J'ouvre Meta AI…"
+          }
         }
       }
     },
@@ -1668,6 +2267,112 @@
           "stringUnit": {
             "state": "translated",
             "value": "“%@” es este iPhone, no tu servidor. Escribe el nombre Tailscale de tu servidor en Configuración → Host."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » désigne cet iPhone, pas ton serveur. Indique le nom Tailscale du serveur dans Réglages → Hôte."
+          }
+        }
+      }
+    },
+    "Approve Argos in the Meta AI app (Settings → Connect Glasses via Meta AI).": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprueba Argos en la app Meta AI (Configuración → Conectar lentes con Meta AI)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autorise Argos dans l'app Meta AI (Réglages → Connecter les lunettes)."
+          }
+        }
+      }
+    },
+    "Back in Argos, set Camera Source to Meta Ray-Ban": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De vuelta en Argos, elige Meta Ray-Ban como fuente de cámara"
+          }
+        }
+      }
+    },
+    "Once connected, the camera feed from your glasses will appear in Argos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya conectados, el video de la cámara de tus lentes aparecerá en Argos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une fois connecté, ce que voient les lunettes s'affiche dans Argos"
+          }
+        }
+      }
+    },
+    "Return to Argos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regresa a Argos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reviens dans Argos"
+          }
+        }
+      }
+    },
+    "Step 3: Connect in Argos": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paso 3: Conecta en Argos"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape 3 : connecter dans Argos"
+          }
+        }
+      }
+    },
+    "Tap \"Connect Glasses via Meta AI\" and approve Argos in the Meta AI app": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca «Conectar lentes con Meta AI» y aprueba Argos en la app Meta AI"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touche « Connecter les lunettes avec Meta AI » et autorise Argos dans Meta AI"
+          }
+        }
+      }
+    },
+    "App won't open after a week: a free Apple ID signature lasts 7 days — refresh Argos in AltStore": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'app ne s'ouvre plus après une semaine : avec un compte Apple gratuit, la signature dure 7 jours. Actualise Argos dans AltStore"
           }
         }
       }
