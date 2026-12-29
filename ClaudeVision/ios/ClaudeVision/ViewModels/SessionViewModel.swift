@@ -652,6 +652,9 @@ class SessionViewModel: ObservableObject {
             .sink { [weak self] partial in
                 guard let self, !self.config.cameraOff, !self.rayBanManager.cameraOn, !partial.isEmpty,
                       HomeAssistantClient.pointsAtSomething(partial) else { return }
+                // "C'est quoi ce titre ?" is about music: no need to open the camera.
+                let said = WakeWord.strip(partial, word: self.config.wakeWord) ?? partial
+                guard Intent.parse(said) == nil else { return }
                 let addressed = !self.wakeMode || self.armed
                     || WakeWord.strip(partial, word: self.config.wakeWord) != nil
                 guard addressed else { return }
