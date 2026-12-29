@@ -39,11 +39,6 @@ class SessionViewModel: ObservableObject {
     @Published var config: ClaudeConfig {
         didSet {
             bridge.updateConfig(config)
-            speechManager.configureElevenLabs(
-                apiKey: config.elevenLabsAPIKey,
-                voiceId: config.elevenLabsVoiceId
-            )
-            speechManager.setVoice(config.elevenLabsVoiceId)
             speechManager.setRate(config.speechRate)
             speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
             if speechManager.language != config.language {
@@ -100,10 +95,6 @@ class SessionViewModel: ObservableObject {
         setupBindings()
         setupBridgeCallbacks()
         rayBanManager.startMonitoringRegistration()
-        speechManager.configureElevenLabs(
-            apiKey: config.elevenLabsAPIKey,
-            voiceId: config.elevenLabsVoiceId
-        )
         speechManager.configureHomeAssistantVoice(baseURL: config.homeAssistantBaseURL, engineId: config.homeAssistantVoice)
         speechManager.setLanguage(config.language)
         speechManager.setRate(config.speechRate)

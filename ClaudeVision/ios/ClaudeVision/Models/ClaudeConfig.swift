@@ -6,8 +6,6 @@ struct ClaudeConfig: Codable {
     var videoFrameInterval: TimeInterval = 1.0
     var videoJPEGQuality: Double = 0.85
     var speechPauseThreshold: TimeInterval = 2.0
-    var elevenLabsAPIKey: String = ""
-    var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM" // Rachel (default)
     var channelToken: String = ""
     /// Optional second address for the same Mac, used when the home host can't be
     /// reached, e.g. the Mac's Tailscale name (my-mac.tailnet.ts.net) for use away from home.
@@ -35,7 +33,7 @@ struct ClaudeConfig: Codable {
     /// How fast replies are spoken: 1.0 = normal, 0.7 slower, up to 1.5 faster.
     var speechRate: Double = 1.0
     /// Home Assistant speech engine to speak replies with (e.g. a Fish Audio
-    /// voice, "tts.my_voice"). Blank = ElevenLabs if set, else the iPhone voice.
+    /// voice, "tts.my_voice"). Blank = the iPhone voice.
     var homeAssistantVoice: String = ""
     /// "always": every sentence is sent. "wake": only sentences starting with
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
@@ -204,8 +202,6 @@ extension ClaudeConfig {
         speechPauseThreshold = try c.decodeIfPresent(TimeInterval.self, forKey: .speechPauseThreshold) ?? speechPauseThreshold
         // 1.5 s (the old default) cut people off mid-thought; move it to the new default.
         if speechPauseThreshold == 1.5 { speechPauseThreshold = 2.0 }
-        elevenLabsAPIKey = try c.decodeIfPresent(String.self, forKey: .elevenLabsAPIKey) ?? elevenLabsAPIKey
-        elevenLabsVoiceId = try c.decodeIfPresent(String.self, forKey: .elevenLabsVoiceId) ?? elevenLabsVoiceId
         channelToken = try c.decodeIfPresent(String.self, forKey: .channelToken) ?? channelToken
         awayHost = try c.decodeIfPresent(String.self, forKey: .awayHost) ?? awayHost
         homeAssistantURL = try c.decodeIfPresent(String.self, forKey: .homeAssistantURL) ?? homeAssistantURL
