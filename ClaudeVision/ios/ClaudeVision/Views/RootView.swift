@@ -36,6 +36,8 @@ struct RootView: View {
             }
         }
         .tint(Theme.blue)
+        .scrollDismissesKeyboard(.immediately)
+        .onAppear { KeyboardDismisser.shared.install() }
         .fullScreenCover(isPresented: $asking) {
             AssistantView(session: session)
         }
@@ -62,6 +64,33 @@ struct RootView: View {
             #endif
         }
     }
+}
+
+/// A tap outside a text field closes the keyboard, on every screen and sheet. The number
+/// pad and the multiline fields have no key that does it.
+private final class KeyboardDismisser: NSObject, UIGestureRecognizerDelegate {
+    static let shared = KeyboardDismisser()
+    private var installed = false
+
+    func install() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard !installed, let window = scenes.flatMap(\.windows).first else { return }
+        installed = true
+        let tap = UITapGestureRecognizer(target: self, action: #selector(tapped))
+        tap.cancelsTouchesInView = false // buttons still get the tap
+        tap.delegate = self
+        window.addGestureRecognizer(tap)
+    }
+
+    @objc private func tapped(_ tap: UITapGestureRecognizer) { tap.view?.endEditing(true) }
+
+    // A tap in a field moves its cursor; it must not close the keyboard.
+    func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+        !sequence(first: touch.view, next: { $0?.superview }).contains { $0 is UITextInput }
+    }
+
+    func gestureRecognizer(_ recognizer: UIGestureRecognizer,
+                           shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
 }
 
 /// What was said since the app opened, then what was kept.
