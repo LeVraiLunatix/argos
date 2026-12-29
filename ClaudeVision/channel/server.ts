@@ -21,7 +21,7 @@ import {
   ListToolsRequestSchema,
   CallToolRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js'
-import { readFileSync, writeFileSync, mkdirSync, statSync, copyFileSync, existsSync } from 'fs'
+import { readFileSync, writeFileSync, appendFileSync, mkdirSync, statSync, copyFileSync, existsSync, readdirSync, unlinkSync } from 'fs'
 import { homedir, networkInterfaces } from 'os'
 import { join, extname, basename } from 'path'
 import type { ServerWebSocket } from 'bun'
@@ -36,6 +36,14 @@ const STATE_DIR = join(homedir(), '.claude', 'channels', 'visionclaude')
 const INBOX_DIR = join(STATE_DIR, 'inbox')    // images from phone
 const OUTBOX_DIR = join(STATE_DIR, 'outbox')  // files from Claude
 const ENV_FILE = join(STATE_DIR, '.env')
+// Argos app: notes and photos kept from the phone, and the files the owner drops
+// next to them (none of these three ever goes into the public repository).
+const CAPTURE_DIR = join(STATE_DIR, 'captures')
+const APP_FILE = join(STATE_DIR, 'app.json')         // { "sonaURL": "https://…" }
+const MODEL_FILE = join(STATE_DIR, 'glasses.usdz')   // 3D model shown by the app
+const ROUTINE_FILE = join(STATE_DIR, 'routine.json') // { "id": "trig_…", "token": "…" }
+const FIRE_URL = process.env.ARGOS_ROUTINE_URL ?? 'https://api.anthropic.com/v1/claude_code/routines'
+const INBOX_DAYS = 7 // glasses and phone images are only needed while answering
 // Optional: folder where save_reference keeps labeled photos ("this is the floor lamp").
 // The tool only exists when this is set.
 const REFERENCE_DIR = process.env.VISIONCLAUDE_REFERENCE_DIR || ''
@@ -214,6 +222,83 @@ async function generateTTS(text: string): Promise<string | undefined> {
   }
 }
 
+// ── Argos app endpoints ─────────────────────────────────────────────────────
+function readJSON(path: string): Record<string, unknown> {
+  try { return JSON.parse(readFileSync(path, 'utf8')) } catch { return {} }
+}
+
+/** A note, idea or photo kept from the phone. The phone retries until it gets 200,
+ *  so the same id is only written once. */
+async function saveCapture(req: Request): Promise<Response> {
+  const form = await req.formData()
+  const id = String(form.get('id') ?? '').toLowerCase()
+  const kind = String(form.get('kind') ?? '')
+  const text = String(form.get('text') ?? '').slice(0, 10_000).trim()
+  const when = new Date(String(form.get('date') ?? ''))
+  // The id becomes a file name: only a UUID is accepted.
+  if (!/^[0-9a-f-]{36}$/.test(id) || !['note', 'idea', 'photo'].includes(kind) || isNaN(when.getTime())) {
+    return Response.json({ error: 'bad capture' }, { status: 400 })
+  }
+  mkdirSync(CAPTURE_DIR, { recursive: true, mode: 0o700 })
+  const record = join(CAPTURE_DIR, `${id}.json`)
+  if (existsSync(record)) return Response.json({ ok: true, already: true })
+  const image = form.get('image')
+  let photo = ''
+  if (image instanceof File && image.size > 0) {
+    photo = `${id}.jpg`
+    writeFileSync(join(CAPTURE_DIR, photo), Buffer.from(await image.arrayBuffer()), { mode: 0o600 })
+  }
+  const { date, time } = localParts(when)
+  const label = kind === 'idea' ? 'Idée' : kind === 'photo' ? 'Photo' : 'Note'
+  const line = `- ${date} ${time.slice(0, 2)}:${time.slice(2)} · ${label} : ${text.replace(/\s+/g, ' ')}${photo ? ` (photo ${photo})` : ''}\n`
+  appendFileSync(join(CAPTURE_DIR, 'notes.md'), line, { mode: 0o600 })
+  // Written last: its presence means the capture is complete.
+  writeFileSync(record, JSON.stringify({ id, kind, text, date: when.toISOString(), photo }), { mode: 0o600 })
+  return Response.json({ ok: true })
+}
+
+/** Fire the owner's Claude Code cloud routine. Its token stays on this machine. */
+async function startTask(req: Request): Promise<Response> {
+  const body = await req.json().catch(() => ({})) as { text?: string }
+  const text = String(body.text ?? '').trim().slice(0, 4000)
+  if (!text) return Response.json({ error: 'nothing to do' }, { status: 400 })
+  const { id, token } = readJSON(ROUTINE_FILE) as { id?: string; token?: string }
+  if (!/^trig_[A-Za-z0-9]+$/.test(id ?? '') || !token) return Response.json({ error: 'not configured' }, { status: 501 })
+  try {
+    const res = await fetch(`${FIRE_URL}/${id}/fire`, {
+      method: 'POST',
+      headers: {
+        authorization: `Bearer ${token}`,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'experimental-cc-routine-2026-04-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({ text }),
+      signal: AbortSignal.timeout(20_000),
+    })
+    const out = await res.json().catch(() => ({})) as { claude_code_session_url?: string; error?: { message?: string } }
+    if (!res.ok) {
+      log(`routine error ${res.status}: ${out.error?.message ?? ''}`)
+      return Response.json({ error: 'routine refused', status: res.status }, { status: 502 })
+    }
+    return Response.json({ ok: true, url: out.claude_code_session_url ?? '' })
+  } catch (e) {
+    log(`routine unreachable: ${e}`)
+    return Response.json({ error: 'routine unreachable' }, { status: 502 })
+  }
+}
+
+/** Images received from the phone are not kept: drop the old ones at each start. */
+function pruneInbox() {
+  let names: string[] = []
+  try { names = readdirSync(INBOX_DIR) } catch { return }
+  for (const name of names) {
+    const path = join(INBOX_DIR, name)
+    try { if (Date.now() - statSync(path).mtimeMs > INBOX_DAYS * 86_400_000) unlinkSync(path) } catch {}
+  }
+}
+pruneInbox()
+
 // ── MCP Channel Server ──────────────────────────────────────────────────────
 const mcp = new Server(
   { name: 'visionclaude', version: '1.0.0' },
@@ -254,7 +339,6 @@ mcp.setRequestHandler(ListToolsRequestSchema, async () => ({
         properties: {
           text: { type: 'string', description: 'The reply text' },
           reply_to: { type: 'string', description: 'Message ID to reply to (optional)' },
-          files: { type: 'array', items: { type: 'string' }, description: 'File paths to attach' },
         },
         required: ['text'],
       },
@@ -310,15 +394,6 @@ mcp.setRequestHandler(CallToolRequestSchema, async req => {
 
         // Generate TTS audio in parallel
         const audioPromise = generateTTS(text)
-
-        // Handle file attachments
-        const files = (args.files as string[] | undefined) ?? []
-        if (files[0]) {
-          mkdirSync(OUTBOX_DIR, { recursive: true })
-          const ext = extname(files[0]).toLowerCase()
-          const out = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`
-          copyFileSync(files[0], join(OUTBOX_DIR, out))
-        }
 
         const audioUrl = await audioPromise
         broadcast({ type: 'reply', id, text, audio_url: audioUrl })
@@ -473,6 +548,7 @@ function setupQRSvg(host: string, port: number, token: string): Promise<string> 
 Bun.serve({
   port: PORT,
   hostname: BIND_HOST,
+  maxRequestBodySize: 20 * 1024 * 1024,
   async fetch(req, server) {
     const url = new URL(req.url)
 
@@ -554,6 +630,19 @@ Bun.serve({
       return unauthorized()
     }
 
+    // ── Argos app: settings, 3D model, captures, background tasks ──────
+    if (['/app-config', '/model', '/capture', '/task'].includes(url.pathname)) {
+      if (!checkAuth(req)) return unauthorized()
+      if (url.pathname === '/app-config' && req.method === 'GET') return Response.json(readJSON(APP_FILE))
+      if (url.pathname === '/model' && req.method === 'GET') {
+        if (!existsSync(MODEL_FILE)) return new Response('404', { status: 404 })
+        return new Response(Bun.file(MODEL_FILE), { headers: { 'content-type': 'model/vnd.usdz+zip' } })
+      }
+      if (url.pathname === '/capture' && req.method === 'POST') return saveCapture(req)
+      if (url.pathname === '/task' && req.method === 'POST') return startTask(req)
+      return new Response('405', { status: 405 })
+    }
+
     // ── Image upload from iOS app ───────────────────────────────────────
     if (url.pathname === '/upload' && req.method === 'POST') {
       return (async () => {
@@ -608,40 +697,6 @@ Bun.serve({
     if (url.pathname === '/activity') {
       if (!checkAuth(req)) return unauthorized()
       return Response.json({ activity: activityLog })
-    }
-
-    // ── Send iMessage/SMS via AppleScript ──────────────────────────────
-    if (url.pathname === '/send-sms' && req.method === 'POST') {
-      if (!checkAuth(req)) return unauthorized()
-      try {
-        const body = await req.json() as { phone?: string; message?: string }
-        if (!body.phone || !body.message) {
-          return Response.json({ error: 'missing phone or message' }, { status: 400 })
-        }
-        // Support both phone numbers and email addresses (Apple ID)
-        const recipient = body.phone.includes('@')
-          ? body.phone.trim().replace(/[^A-Za-z0-9@._+-]/g, '')  // email — strip AppleScript-unsafe chars
-          : body.phone.replace(/[^0-9+]/g, '')  // phone — strip non-numeric
-        const msg = body.message.replace(/\\/g, '\\\\').replace(/"/g, '\\"') // escape for AppleScript
-        const script = `
-          tell application "Messages"
-            set targetService to 1st service whose service type = iMessage
-            set targetBuddy to buddy "${recipient}" of targetService
-            send "${msg}" to targetBuddy
-          end tell
-        `
-        const proc = Bun.spawn(['osascript', '-e', script], { stderr: 'pipe', stdout: 'pipe' })
-        const exitCode = await proc.exited
-        if (exitCode === 0) {
-          logActivity({ ts: new Date().toISOString(), direction: 'out', source: 'imessage', text: `→ ${recipient}: ${body.message.slice(0, 60)}` })
-          return Response.json({ ok: true, method: 'imessage' })
-        } else {
-          const stderr = await new Response(proc.stderr).text()
-          return Response.json({ ok: false, error: stderr.trim() || 'AppleScript failed' }, { status: 500 })
-        }
-      } catch (e) {
-        return Response.json({ error: String(e) }, { status: 500 })
-      }
     }
 
     // ── CORS preflight ──────────────────────────────────────────────────
