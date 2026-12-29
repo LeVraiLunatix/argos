@@ -74,9 +74,6 @@ class SessionViewModel: ObservableObject {
     @Published var glassesBattery: Int?
     @Published var glassesCharging = false
 
-    // Mode system
-    @Published var modeManager = ModeManager()
-
     let bridge: ClaudeBridge
     let speechManager = SpeechManager()
     let rayBanManager = RayBanManager()
@@ -700,9 +697,6 @@ class SessionViewModel: ObservableObject {
             return
         }
 
-        // Vision modes were removed; the session's own instructions cover behavior.
-        let fullText = text
-
         // Camera runs only on demand: a double press, or words like "this"/"that".
         let image = wantsLook ? await rayBanManager.captureFrame() : nil
         let source = "rayban"
@@ -713,14 +707,14 @@ class SessionViewModel: ObservableObject {
             if let imageData = image, imageData.count > 100_000 {
                 // Large images: use HTTP multipart (avoids base64 bloat)
                 do {
-                    try await bridge.uploadImage(text: fullText, image: imageData, source: source)
+                    try await bridge.uploadImage(text: text, image: imageData, source: source)
                 } catch {
                     print("[Session] Upload error, falling back to WS: \(error)")
-                    bridge.sendMessage(text: fullText, image: imageData, source: source)
+                    bridge.sendMessage(text: text, image: imageData, source: source)
                 }
             } else {
                 // Small images or text-only: send via WebSocket
-                bridge.sendMessage(text: fullText, image: image, source: source)
+                bridge.sendMessage(text: text, image: image, source: source)
             }
             print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image")")
             // Reply comes back via onReply callback — don't set isProcessing = false here
@@ -728,7 +722,7 @@ class SessionViewModel: ObservableObject {
         } else {
             // Gateway mode: REST fallback
             do {
-                let response = try await bridge.chatREST(text: fullText, images: image.map { [$0] } ?? [])
+                let response = try await bridge.chatREST(text: text, images: image.map { [$0] } ?? [])
                 transcript.append(TranscriptMessage(
                     role: .assistant,
                     text: response.text,
