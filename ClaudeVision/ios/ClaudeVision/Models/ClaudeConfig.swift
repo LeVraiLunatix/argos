@@ -135,9 +135,7 @@ struct ClaudeConfig: Codable {
         return comps.url ?? URL(string: "ws://127.0.0.1:18790/ws")!
     }
 
-    var chatURL: URL { baseURL.appendingPathComponent("chat") }
     var healthURL: URL { baseURL.appendingPathComponent("health") }
-    var toolsURL: URL { baseURL.appendingPathComponent("tools") }
 
     // MARK: - Persistence
 

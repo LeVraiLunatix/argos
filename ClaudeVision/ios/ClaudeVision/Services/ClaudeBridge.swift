@@ -2,24 +2,12 @@ import Foundation
 import AVFoundation
 import Network
 
-/// Bridges the iOS app to either:
-/// - Channel mode (WebSocket → Claude Code session, uses ALL your MCP tools + skills)
-/// - Gateway mode (REST → standalone gateway server, uses Claude API)
-///
-/// Channel mode is the default and preferred mode.
+/// Bridges the iOS app to the channel server (WebSocket → Claude Code session).
 class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     @Published var isConnected: Bool = false
-    @Published var mode: ConnectionMode = .channel
-
-    enum ConnectionMode: String {
-        case channel  // WebSocket → Claude Code session
-        case gateway  // REST → gateway server (fallback)
-    }
-
     // Callbacks
     var onReply: ((String, String?) -> Void)?    // (text, audioURL?)
     var onStatus: ((String) -> Void)?
-    var onThinking: ((String) -> Void)?
     var onDisconnect: (() -> Void)?
 
     private var webSocket: URLSessionWebSocketTask?
@@ -30,7 +18,6 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     private(set) var config: ClaudeConfig
     /// "home" or "away", for the UI.
     @Published var activeRoute: String = "home"
-    private var conversationId: String?
     private var reconnectAttempts = 0
     private let maxReconnectAttempts = 8
     private var isManualDisconnect = false
@@ -118,7 +105,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         return useAway ? away : base
     }
 
-    // MARK: - Channel Mode (WebSocket)
+    // MARK: - WebSocket
 
     func connectWebSocket() {
         isManualDisconnect = false
@@ -238,10 +225,6 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 print("[Bridge] Reply: \(replyText.prefix(80))...")
                 self.onReply?(replyText, fullAudioUrl)
 
-            case "thinking":
-                let thinkText = json["text"] as? String ?? ""
-                self.onThinking?(thinkText)
-
             default:
                 break
             }
@@ -250,14 +233,8 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     // MARK: - Send Messages
 
-    /// Send text + optional image via WebSocket (channel mode)
+    /// Send text + optional image via WebSocket
     func sendMessage(text: String, image: Data? = nil, source: String = "iphone") {
-        guard mode == .channel else {
-            // Fallback to REST
-            Task { try? await chatREST(text: text, images: image.map { [$0] } ?? []) }
-            return
-        }
-
         var payload: [String: Any] = [
             "id": "ios-\(Date().timeIntervalSince1970)",
             "text": text,
@@ -280,7 +257,6 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         print("[Bridge] Sent: \"\(text.prefix(60))\" source=\(source) image=\(image != nil)")
     }
 
-    /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
     /// Tell the server about a request the phone answered itself (Home Assistant fast path),
     /// so it lands in the shared activity log. Best effort; failures are ignored.
     func logLocalExchange(heard: String, said: String) {
@@ -295,6 +271,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         URLSession.shared.dataTask(with: request).resume()
     }
 
+    /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
     func uploadImage(text: String, image: Data, source: String = "iphone") async throws {
         let url = config.baseURL.appendingPathComponent("upload")
         var request = URLRequest(url: url)
@@ -332,28 +309,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
         print("[Bridge] Uploaded \(source) image (\(image.count / 1024)KB)")
     }
 
-    // MARK: - Gateway Mode (REST fallback)
-
-    func chatREST(text: String, images: [Data] = []) async throws -> ChatResponse {
-        let base64Images = images.map { $0.base64EncodedString() }
-        let request = ChatRequest(text: text, images: base64Images, conversation_id: conversationId)
-
-        var urlRequest = URLRequest(url: config.chatURL)
-        urlRequest.httpMethod = "POST"
-        urlRequest.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        urlRequest.timeoutInterval = 60
-        urlRequest.httpBody = try JSONEncoder().encode(request)
-
-        let (data, response) = try await URLSession.shared.data(for: urlRequest)
-        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
-            let body = String(data: data, encoding: .utf8) ?? "Unknown error"
-            throw ClaudeBridgeError.serverError(statusCode: (response as? HTTPURLResponse)?.statusCode ?? 0, message: body)
-        }
-
-        let chatResponse = try JSONDecoder().decode(ChatResponse.self, from: data)
-        conversationId = chatResponse.conversation_id
-        return chatResponse
-    }
+    // MARK: - Health
 
     func checkHealth() async throws -> HealthResponse {
         let url = await selectHost().healthURL
@@ -411,20 +367,13 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             self.attemptReconnect()
         }
     }
-
-    func resetConversation() {
-        conversationId = nil
-    }
 }
 
 enum ClaudeBridgeError: LocalizedError {
-    case invalidResponse
     case serverError(statusCode: Int, message: String)
 
     var errorDescription: String? {
         switch self {
-        case .invalidResponse:
-            return String(localized: "Invalid response from server")
         case .serverError(let code, let message):
             return String(localized: "Server error (\(code)): \(message)")
         }

@@ -35,7 +35,6 @@ class SessionViewModel: ObservableObject {
     @Published var isConnected: Bool = false
     @Published var errorMessage: String?
     @Published var isProcessing: Bool = false
-    @Published var connectionMode: ClaudeBridge.ConnectionMode = .channel
 
     @Published var config: ClaudeConfig {
         didSet {
@@ -132,10 +131,6 @@ class SessionViewModel: ObservableObject {
         bridge.$isConnected
             .receive(on: RunLoop.main)
             .assign(to: &$isConnected)
-
-        bridge.$mode
-            .receive(on: RunLoop.main)
-            .assign(to: &$connectionMode)
 
         // Thinking sound: starts just after the "sent" taps, stops when the answer
         // arrives (or the request is dropped).
@@ -252,8 +247,7 @@ class SessionViewModel: ObservableObject {
             return
         }
 
-        // Try channel mode first (WebSocket -> Claude Code session)
-        bridge.mode = .channel
+        // WebSocket -> Claude Code session
         bridge.connectWebSocket()
 
         // Also check health endpoint for status
@@ -702,41 +696,20 @@ class SessionViewModel: ObservableObject {
         let source = "rayban"
         if let image { showSentPhoto(image, for: userMessage.id) }
 
-        if bridge.mode == .channel {
-            // Channel mode: send via WebSocket or HTTP upload
-            if let imageData = image, imageData.count > 100_000 {
-                // Large images: use HTTP multipart (avoids base64 bloat)
-                do {
-                    try await bridge.uploadImage(text: text, image: imageData, source: source)
-                } catch {
-                    print("[Session] Upload error, falling back to WS: \(error)")
-                    bridge.sendMessage(text: text, image: imageData, source: source)
-                }
-            } else {
-                // Small images or text-only: send via WebSocket
-                bridge.sendMessage(text: text, image: image, source: source)
-            }
-            print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image")")
-            // Reply comes back via onReply callback — don't set isProcessing = false here
-
-        } else {
-            // Gateway mode: REST fallback
+        if let imageData = image, imageData.count > 100_000 {
+            // Large images: use HTTP multipart (avoids base64 bloat)
             do {
-                let response = try await bridge.chatREST(text: text, images: image.map { [$0] } ?? [])
-                transcript.append(TranscriptMessage(
-                    role: .assistant,
-                    text: response.text,
-                    toolCalls: response.tool_calls
-                ))
-                state = .speaking
-                speechManager.speak(response.text)
-                observeSpeechCompletion()
+                try await bridge.uploadImage(text: text, image: imageData, source: source)
             } catch {
-                errorMessage = error.localizedDescription
-                state = .idle
+                print("[Session] Upload error, falling back to WS: \(error)")
+                bridge.sendMessage(text: text, image: imageData, source: source)
             }
-            isProcessing = false
+        } else {
+            // Small images or text-only: send via WebSocket
+            bridge.sendMessage(text: text, image: image, source: source)
         }
+        print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image")")
+        // Reply comes back via onReply callback — don't set isProcessing = false here
     }
 
     // MARK: - Modules
@@ -846,12 +819,6 @@ class SessionViewModel: ObservableObject {
                 self.startListening(followUp: true)
             }
             .store(in: &cancellables)
-    }
-
-    func resetConversation() async {
-        transcript.removeAll()
-        bridge.resetConversation()
-        errorMessage = nil
     }
 }
 
