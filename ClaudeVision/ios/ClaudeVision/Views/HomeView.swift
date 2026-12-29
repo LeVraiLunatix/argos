@@ -5,7 +5,7 @@ struct HomeView: View {
     @ObservedObject var session: SessionViewModel
     @ObservedObject var glasses: RayBanManager
     let onAsk: () -> Void
-    let onModules: () -> Void
+    let onOpen: (Module) -> Void
     @State private var settled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,7 +32,7 @@ struct HomeView: View {
             }
             .padding(.horizontal, 22)
             .overlay(alignment: .top) {
-                GlassesBanner(settled: $settled).padding(.horizontal, 8).frame(height: 300)
+                GlassesBanner(settled: $settled).id(session.modelStamp).padding(.horizontal, 8).frame(height: 300)
                     .frame(maxHeight: .infinity, alignment: .top)
             }
         }
@@ -138,9 +138,9 @@ struct HomeView: View {
         GlassEffectContainer {
             HStack(alignment: .top) {
                 shortcut("Demander", "eye", prominent: true, action: onAsk)
-                shortcut("Noter", "pencil", action: onModules)
-                shortcut("Musique", "music.note", action: onModules)
-                shortcut("Trains", "tram", action: onModules)
+                shortcut("Noter", "pencil") { onOpen(.capture) }
+                shortcut("Musique", "music.note") { onOpen(.sona) }
+                shortcut("Trains", "tram") { onOpen(.trains) }
             }
         }
     }

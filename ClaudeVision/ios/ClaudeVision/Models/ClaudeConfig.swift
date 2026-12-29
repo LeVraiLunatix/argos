@@ -143,16 +143,28 @@ struct ClaudeConfig: Codable {
 
     private static let storageKey = "ClaudeConfig"
 
+    private static let tokenService = "argos.channel"
+
     func save() {
-        if let data = try? JSONEncoder().encode(self) {
+        var stored = self
+        // Stays in the settings only if the Keychain refused it: never lose the connection.
+        if Keychain.save(channelToken, Self.tokenService) { stored.channelToken = "" }
+        if let data = try? JSONEncoder().encode(stored) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)
         }
     }
 
     static func load() -> ClaudeConfig {
         guard let data = UserDefaults.standard.data(forKey: storageKey),
-              let config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
-            return ClaudeConfig()
+              var config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
+            var fresh = ClaudeConfig()
+            fresh.channelToken = Keychain.load(tokenService)
+            return fresh
+        }
+        if config.channelToken.isEmpty {
+            config.channelToken = Keychain.load(tokenService)
+        } else {
+            config.save() // saved by an older build: move the token now
         }
         return config
     }

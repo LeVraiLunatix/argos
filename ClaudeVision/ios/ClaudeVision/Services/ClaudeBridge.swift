@@ -27,7 +27,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     /// Settings as saved (home host + optional away host).
     private var baseConfig: ClaudeConfig
     /// Settings pointed at whichever host is in use right now.
-    private var config: ClaudeConfig
+    private(set) var config: ClaudeConfig
     /// "home" or "away", for the UI.
     @Published var activeRoute: String = "home"
     private var conversationId: String?

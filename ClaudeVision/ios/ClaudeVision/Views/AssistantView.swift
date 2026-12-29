@@ -150,7 +150,7 @@ struct AssistantView: View {
 
     private var stateText: String {
         switch session.state {
-        case .disconnected: return "Serveur injoignable. Touche le bouton pour réessayer."
+        case .disconnected: return "Serveur injoignable. Touche le bouton pour réessayer ; les notes, Sona et les trains marchent sans lui."
         case .idle: return "Prêt"
         case .standby: return "En attente du mot d'activation"
         case .listening: return "Argos t'écoute"
@@ -164,7 +164,7 @@ struct AssistantView: View {
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
         if session.state == .speaking {
             session.interruptSpeaking()
-        } else if session.isConnected {
+        } else if session.isLive {
             session.micButtonTapped()
         } else {
             Task { await session.connect() }

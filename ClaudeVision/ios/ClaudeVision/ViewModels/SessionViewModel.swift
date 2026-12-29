@@ -95,6 +95,20 @@ class SessionViewModel: ObservableObject {
     let rayBanManager = RayBanManager()
     private var cancellables = Set<AnyCancellable>()
 
+    // Modules. The capture, music and train ones keep working when the server is away.
+    let captures = CaptureStore()
+    let sona = SonaClient()
+    let trains = TrainClient()
+    @Published private(set) var tasks: [LaunchedTask] = LaunchedTask.load()
+    /// Changes when the glasses' 3D model has been downloaded.
+    @Published private(set) var modelStamp = 0
+    /// Argos is on: it listens, whether or not the server answers.
+    @Published private(set) var isLive = false
+    /// "Qu'est-ce que je note ?" was asked: the next sentence is the answer, for a short while.
+    private var pending: (kind: PendingKind, asked: Date)?
+    private enum PendingKind { case capture(Capture.Kind), task }
+    private var server: ArgosServer { ArgosServer(config: bridge.config) }
+
     init(config: ClaudeConfig = ClaudeConfig.load()) {
         self.config = config
         self.bridge = ClaudeBridge(config: config)
@@ -206,7 +220,7 @@ class SessionViewModel: ObservableObject {
                     self.state = .speaking
                     self.speechManager.playRemoteAudio(url: url) { [weak self] in
                         Task { @MainActor in
-                            guard let self, self.isConnected, self.state == .speaking else { return }
+                            guard let self, self.isLive, self.state == .speaking else { return }
                             self.startListening(followUp: true)
                         }
                     }
@@ -228,6 +242,7 @@ class SessionViewModel: ObservableObject {
                     try? AudioSessionManager.shared.configureForVoiceChat()
                     self.startActiveFrameSource()
                     self.autoStartListening()
+                    Task { await self.refreshFromServer() }
                 }
             }
         }
@@ -297,6 +312,10 @@ class SessionViewModel: ObservableObject {
 
     func connect() async {
         errorMessage = nil
+        isLive = true
+        try? AudioSessionManager.shared.configureForVoiceChat()
+        startActiveFrameSource()
+        autoStartListening()
         guard config.anyHostIsUsable else {
             errorMessage = config.hostProblem
             return
@@ -318,6 +337,7 @@ class SessionViewModel: ObservableObject {
     }
 
     func disconnect() {
+        isLive = false
         speechManager.shutdownMic()
         speechManager.stopSpeaking()
         cameraManager.stop()
@@ -343,7 +363,7 @@ class SessionViewModel: ObservableObject {
             // Retry mic routing after DAT SDK has had time to set up streaming
             // The SDK may reset the audio route when it starts
             // No timed re-routing here: changing the audio route while the DAT session starts makes the glasses report "Device unavailable".
-            if isConnected && !speechManager.isListening {
+            if isLive && !speechManager.isListening {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
                     self?.startListening()
                 }
@@ -417,7 +437,7 @@ class SessionViewModel: ObservableObject {
     /// tap, talk, tap again to send now (or it sends after a pause). With nothing said yet,
     /// the second tap cancels. While Claude speaks, the screen interrupts instead.
     func micButtonTapped() {
-        guard isConnected else { return }
+        guard isLive else { return }
         let hearingRequest = speechManager.isListening && (armed || config.listenMode == "always")
         if hearingRequest {
             if speechManager.finishNow() { return }
@@ -429,7 +449,7 @@ class SessionViewModel: ObservableObject {
     private func listenModeChanged() {
         armTimer?.invalidate()
         armed = false
-        guard isConnected else { return }
+        guard isLive else { return }
         if manualMode {
             speechManager.stopListening()
             speechManager.ensureMicRunning()
@@ -443,9 +463,9 @@ class SessionViewModel: ObservableObject {
     /// so the wake word works without pressing anything first. Waits a moment so
     /// the glasses' audio route isn't changed while their session is starting.
     func autoStartListening() {
-        guard isConnected, frameSourceStatus.isConnected else { return }
+        guard isLive, frameSourceStatus.isConnected else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self, self.isConnected, !self.speechManager.isListening,
+            guard let self, self.isLive, !self.speechManager.isListening,
                   !self.speechManager.isSpeaking, !self.isProcessing else { return }
             print("[Session] Auto-starting listening")
             self.startListening()
@@ -497,7 +517,7 @@ class SessionViewModel: ObservableObject {
     /// Glasses button / touchpad / on-screen mic in standby: start listening now,
     /// fresh, and send whatever is said next (until a pause), no wake word needed.
     func talkPressed(_ source: String) {
-        guard isConnected else { return }
+        guard isLive else { return }
         print("[Session] Talk pressed (\(source))")
         if speechManager.isSpeaking { speechManager.stopSpeaking() }
         speechManager.playEarcon(up: true)
@@ -509,7 +529,7 @@ class SessionViewModel: ObservableObject {
     /// Returns the text to send, or nil to ignore it and keep listening.
     /// Double press: turn the camera on and listen. The camera warms up while you talk.
     func lookPressed(_ source: String) {
-        guard isConnected else { return }
+        guard isLive else { return }
         if config.cameraOff {
             // Camera off means never, so a double press is just a press.
             print("[Session] Look pressed (\(source)) with the camera off; listening only")
@@ -575,7 +595,7 @@ class SessionViewModel: ObservableObject {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
                     guard let self else { return }
                     self.micRetryPending = false
-                    if self.isConnected && !self.speechManager.isListening && !self.speechManager.isSpeaking && !self.isProcessing {
+                    if self.isLive && !self.speechManager.isListening && !self.speechManager.isSpeaking && !self.isProcessing {
                         self.startListening()
                     }
                 }
@@ -604,7 +624,7 @@ class SessionViewModel: ObservableObject {
         NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                guard let self, self.micFailures > 0, self.isConnected,
+                guard let self, self.micFailures > 0, self.isLive,
                       !self.speechManager.isListening, !self.speechManager.isSpeaking, !self.isProcessing else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                     guard let self, !self.speechManager.isListening else { return }
@@ -650,7 +670,7 @@ class SessionViewModel: ObservableObject {
 
         speechManager.onRecognitionEnded = { [weak self] in
             Task { @MainActor in
-                guard let self, self.isConnected, !self.isProcessing,
+                guard let self, self.isLive, !self.isProcessing,
                       !self.speechManager.isSpeaking,
                       self.state == .standby || self.state == .listening else { return }
                 try? await Task.sleep(nanoseconds: 300_000_000)
@@ -708,6 +728,26 @@ class SessionViewModel: ObservableObject {
         state = .thinking
         errorMessage = nil
 
+        // The answer to "Qu'est-ce que je note ?" or "Quelle tâche ?".
+        if let asked = pending {
+            pending = nil
+            if Date().timeIntervalSince(asked.asked) < 30 {
+                if ["annule", "non", "rien", "laisse tomber"].contains(text.lowercased().trimmingCharacters(in: .punctuationCharacters)) {
+                    say("D'accord.")
+                } else if case .capture(let kind) = asked.kind {
+                    keep(kind, text: text, photo: nil)
+                } else {
+                    say(await startTask(text))
+                }
+                return
+            }
+        }
+        // What the phone does itself: notes, music, trains, background tasks.
+        if let intent = Intent.parse(text) {
+            await run(intent)
+            return
+        }
+
         // A follow-up right after a picture, with the camera still on, gets one too
         // ("there, now you can see it").
         let recentLook = lastLookAt.map { Date().timeIntervalSince($0) < Self.lookFollowUpWindow } ?? false
@@ -733,6 +773,11 @@ class SessionViewModel: ObservableObject {
                 isProcessing = false
                 return
             }
+        }
+
+        guard isConnected else {
+            say("Le serveur est injoignable. Les notes, la musique et les trains marchent toujours.")
+            return
         }
 
         // Vision modes were removed; the session's own instructions cover behavior.
@@ -789,6 +834,91 @@ class SessionViewModel: ObservableObject {
         }
     }
 
+    // MARK: - Modules
+
+    /// A reply made on the phone: shown in the journal and read aloud.
+    private func say(_ text: String) {
+        transcript.append(TranscriptMessage(role: .assistant, text: text))
+        lastReplyAsked = text.hasSuffix("?")
+        isProcessing = false
+        state = .speaking
+        speechManager.speak(text)
+        observeSpeechCompletion()
+    }
+
+    private func run(_ intent: Intent) async {
+        switch intent {
+        case .note(let text), .idea(let text):
+            let kind: Capture.Kind
+            if case .idea = intent { kind = .idea } else { kind = .note }
+            if text.isEmpty {
+                pending = (.capture(kind), Date())
+                say("Qu'est-ce que je note ?")
+            } else {
+                keep(kind, text: text, photo: nil)
+            }
+        case .photo(let caption):
+            guard !config.cameraOff else { return say("La photo est désactivée.") }
+            let image = activeFrameSource == .rayBan ? await rayBanManager.captureFrame() : cameraManager.consumeFrame()
+            guard let image else { return say("Je n'ai pas pu prendre la photo.") }
+            if let i = transcript.indices.last { showSentPhoto(image, for: transcript[i].id) }
+            keep(.photo, text: caption, photo: image)
+        case .task(let text):
+            if text.isEmpty {
+                pending = (.task, Date())
+                say("Quelle tâche ?")
+            } else {
+                say(await startTask(text))
+            }
+        case .trains(let from, let toward):
+            say(await trains.answer(from: from, toward: toward))
+        case .play, .pause, .resume, .next, .previous, .like, .nowPlaying:
+            say(await sona.perform(intent))
+        }
+    }
+
+    private func keep(_ kind: Capture.Kind, text: String, photo: Data?) {
+        do {
+            try captures.add(kind, text: text, photo: photo)
+        } catch {
+            return say("Je n'ai pas pu l'enregistrer sur l'iPhone.")
+        }
+        let done = kind == .photo ? "Photo gardée." : "Noté."
+        say(isConnected ? done : "\(done) Elle partira sur le serveur plus tard.")
+        Task { await captures.send(to: server) }
+    }
+
+    /// Starts a cloud task through the server and returns what to say about it.
+    func startTask(_ text: String) async -> String {
+        do {
+            let url = try await server.startTask(text)
+            tasks.insert(LaunchedTask(text: text, url: url), at: 0)
+            tasks = Array(tasks.prefix(30))
+            LaunchedTask.save(tasks)
+            return "C'est lancé. Le résultat sera sur claude.ai."
+        } catch ArgosServer.Failure.notConfigured {
+            return "Les tâches de fond ne sont pas encore réglées sur le serveur."
+        } catch ArgosServer.Failure.unreachable {
+            return "Le serveur est injoignable : la tâche n'est pas lancée."
+        } catch {
+            return "La tâche n'a pas pu être lancée."
+        }
+    }
+
+    /// Once the server answers: send what was kept, and fetch Sona's address and the 3D model.
+    func refreshFromServer() async {
+        let server = server
+        await captures.send(to: server)
+        if let address = (try? await server.settings())?.sonaURL, let url = URL(string: address), url.scheme == "https" {
+            sona.baseURL = url
+        }
+        // A model already on the phone (downloaded, or put there by hand in Files) is kept.
+        let own = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("glasses.usdz")
+        if !FileManager.default.fileExists(atPath: own.path), let data = try? await server.model() {
+            if (try? data.write(to: own, options: .atomic)) != nil { modelStamp += 1 }
+        }
+    }
+
     /// Show what Claude was sent: a thumbnail on the request, and briefly over the live preview.
     private func showSentPhoto(_ data: Data, for messageId: UUID) {
         guard let photo = UIImage(data: data) else { return }
@@ -806,7 +936,7 @@ class SessionViewModel: ObservableObject {
             .first()
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
-                guard let self, self.isConnected, self.state == .speaking else { return }
+                guard let self, self.isLive, self.state == .speaking else { return }
                 self.startListening(followUp: true)
             }
             .store(in: &cancellables)
@@ -816,5 +946,21 @@ class SessionViewModel: ObservableObject {
         transcript.removeAll()
         bridge.resetConversation()
         errorMessage = nil
+    }
+}
+
+/// A background task started on the server, and where to read its result.
+struct LaunchedTask: Codable, Identifiable {
+    var id = UUID()
+    var text: String
+    var url: String
+    var date = Date()
+
+    static func load() -> [LaunchedTask] {
+        UserDefaults.standard.data(forKey: "tasks").flatMap { try? JSONDecoder().decode([LaunchedTask].self, from: $0) } ?? []
+    }
+
+    static func save(_ tasks: [LaunchedTask]) {
+        UserDefaults.standard.set(try? JSONEncoder().encode(tasks), forKey: "tasks")
     }
 }

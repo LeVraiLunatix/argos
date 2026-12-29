@@ -6,18 +6,19 @@ struct RootView: View {
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? ""
     @State private var asking = UserDefaults.standard.string(forKey: "tab") == "ask"
     @State private var hasRequestedPermissions = false
+    @State private var modulePath = Module(rawValue: UserDefaults.standard.string(forKey: "module") ?? "").map { [$0] } ?? []
 
     var body: some View {
         TabView(selection: $tab) {
             Tab("Accueil", systemImage: "house", value: "") {
                 HomeView(session: session, glasses: session.rayBanManager,
-                         onAsk: { asking = true }, onModules: { tab = "modules" })
+                         onAsk: { asking = true }, onOpen: { modulePath = [$0]; tab = "modules" })
             }
             Tab("Journal", systemImage: "book", value: "journal") {
-                JournalView(session: session)
+                JournalView(session: session, captures: session.captures)
             }
             Tab("Modules", systemImage: "square.grid.2x2", value: "modules") {
-                ModulesView()
+                ModulesView(session: session, sona: session.sona, trains: session.trains, path: $modulePath)
             }
             Tab("Réglages", systemImage: "slider.horizontal.3", value: "settings") {
                 SettingsView(
@@ -62,72 +63,36 @@ struct RootView: View {
     }
 }
 
-/// What was said since the app opened. Notes and history kept on the server come with the capture module.
+/// What was said since the app opened, then what was kept.
 struct JournalView: View {
     @ObservedObject var session: SessionViewModel
+    @ObservedObject var captures: CaptureStore
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 12) {
-                Text("Journal").font(.serif(.largeTitle)).accessibilityAddTraits(.isHeader)
-                if session.transcript.isEmpty {
-                    Text("Rien pour l'instant.").foregroundStyle(Theme.soft)
-                }
-                ForEach(session.transcript.reversed()) { message in
-                    VStack(alignment: .leading, spacing: 5) {
-                        Text("\(message.timestamp.formatted(date: .omitted, time: .shortened)) · \(message.role == .user ? "Toi" : "Argos")")
-                            .font(.caption).foregroundStyle(Theme.soft)
-                        Text(message.text)
-                        if let photo = message.photo {
-                            Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: 160).clipShape(.rect(cornerRadius: 14))
-                                .accessibilityLabel("Photo envoyée")
-                        }
+        Screen(title: "Journal") {
+            if session.transcript.isEmpty && captures.items.isEmpty {
+                Text("Rien pour l'instant.").foregroundStyle(Theme.soft)
+            }
+            ForEach(session.transcript.reversed()) { message in
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("\(message.timestamp.formatted(date: .omitted, time: .shortened)) · \(message.role == .user ? "Toi" : "Argos")")
+                        .font(.caption).foregroundStyle(Theme.soft)
+                    Text(message.text)
+                    if let photo = message.photo {
+                        Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: 160).clipShape(.rect(cornerRadius: 14))
+                            .accessibilityLabel("Photo envoyée")
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(16)
-                    .card()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .card()
+            }
+            if !captures.items.isEmpty {
+                Text("Gardé").font(.serif(.title2)).padding(.top, 10).accessibilityAddTraits(.isHeader)
+                ForEach(captures.items.suffix(10).reversed()) { capture in
+                    CaptureCard(capture: capture, photo: captures.photoURL(capture))
                 }
             }
-            .padding(22)
         }
-        .background(PaperBackground())
-        .foregroundStyle(Theme.ink)
-    }
-}
-
-struct ModulesView: View {
-    private let modules = [
-        ("Assistant", "Voix et photo · serveur requis", true),
-        ("Capture", "Notes, idées, photos", false),
-        ("« Dis Argos »", "À voix haute ou avec le bouton", true),
-        ("Sona", "Lancer et liker un titre", false),
-        ("Transports", "Prochains trains en Île-de-France", false),
-        ("Tâches de fond", "Ce qui peut attendre", false),
-    ]
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Modules").font(.serif(.largeTitle)).accessibilityAddTraits(.isHeader)
-                ForEach(modules, id: \.0) { name, detail, ready in
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name).font(.headline)
-                            Text(detail).font(.footnote).foregroundStyle(Theme.soft)
-                        }
-                        Spacer()
-                        Text(ready ? "Actif" : "À venir")
-                            .font(.footnote.weight(.semibold))
-                            .foregroundStyle(ready ? Theme.blue : Theme.soft)
-                    }
-                    .padding(16)
-                    .card()
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(22)
-        }
-        .background(PaperBackground())
-        .foregroundStyle(Theme.ink)
     }
 }
