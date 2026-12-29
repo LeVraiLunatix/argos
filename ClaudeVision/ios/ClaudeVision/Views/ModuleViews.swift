@@ -77,6 +77,8 @@ struct Screen<Content: View>: View {
                 Text(title).font(.serif(.largeTitle)).accessibilityAddTraits(.isHeader)
                 content
             }
+            // Without it a screen with little text is only as wide as that text.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(22)
         }
         .background(PaperBackground())
