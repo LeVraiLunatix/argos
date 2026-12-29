@@ -1,4 +1,6 @@
 // Run by the build workflow (see .github/workflows/build.yml, "French trigger words").
+import Foundation
+
 func check(_ ok: Bool, _ what: String) {
     if !ok { fatalError("FAILED: \(what)") }
 }
