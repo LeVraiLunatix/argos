@@ -21,8 +21,17 @@ enum Theme {
 }
 
 extension Font {
-    /// Titles. shortcut: the system serif until Instrument Serif is bundled.
-    static func serif(_ style: Font.TextStyle) -> Font { .system(style, design: .serif) }
+    /// Titles, in Instrument Serif. It runs small, hence sizes above the system ones.
+    static func serif(_ style: Font.TextStyle) -> Font {
+        let size: CGFloat
+        switch style {
+        case .largeTitle: size = 42
+        case .title: size = 34
+        case .title2: size = 28
+        default: size = 25
+        }
+        return .custom("InstrumentSerif-Regular", size: size, relativeTo: style)
+    }
 }
 
 /// Paper, concentric lines and a light grain, behind every screen.

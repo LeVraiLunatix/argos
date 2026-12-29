@@ -57,6 +57,8 @@ struct AssistantView: View {
         .background(PaperBackground())
         .foregroundStyle(Theme.ink)
         .tint(Theme.blue)
+        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .onChange(of: session.state, initial: true) { _, state in
             let busy = state == .listening || state == .thinking || state == .speaking
             withAnimation(busy && !reduceMotion ? .easeInOut(duration: 1.2).repeatForever() : .default) {

@@ -6,6 +6,7 @@ struct RootView: View {
     @State private var tab = UserDefaults.standard.string(forKey: "tab") ?? ""
     @State private var asking = UserDefaults.standard.string(forKey: "tab") == "ask"
     @State private var hasRequestedPermissions = false
+    @Environment(\.scenePhase) private var scenePhase
     @State private var modulePath = Module(rawValue: UserDefaults.standard.string(forKey: "module") ?? "").map { [$0] } ?? []
 
     var body: some View {
@@ -49,7 +50,7 @@ struct RootView: View {
         } message: { link in
             Text("Argos enverra à \(link.host):\(String(link.port)) ce que tu dis et ce que voient les lunettes. N'accepte qu'un lien de ton propre serveur.")
         }
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { session.resume() } }
         .task {
             // No microphone to ask for in the simulator: the prompt would hide the screenshots.
             #if !targetEnvironment(simulator)

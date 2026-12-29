@@ -347,6 +347,16 @@ class SessionViewModel: ObservableObject {
         state = .disconnected
     }
 
+    /// Back in front: the server may have been away long enough for the retries to stop.
+    func resume() {
+        guard isLive else { return }
+        if isConnected {
+            Task { await refreshFromServer() }
+        } else if config.anyHostIsUsable {
+            bridge.connectWebSocket()
+        }
+    }
+
     func connectGlasses() async {
         await rayBanManager.register()
     }

@@ -44,7 +44,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Batterie des lunettes").font(.footnote).foregroundStyle(Theme.soft).padding(.top, 20)
             Text(glasses.batteryLevel.map { "\($0) %" } ?? "Inconnue")
-                .font(.system(size: glasses.batteryLevel == nil ? 48 : 92, weight: .regular, design: .serif))
+                .font(.custom("InstrumentSerif-Regular", size: glasses.batteryLevel == nil ? 56 : 108, relativeTo: .largeTitle))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel(glasses.batteryLevel.map { "\($0) pour cent" } ?? "Inconnue")

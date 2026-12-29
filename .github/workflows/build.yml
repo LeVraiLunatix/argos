@@ -119,10 +119,10 @@ jobs:
           xcrun simctl install "$device" ClaudeVision/ios/build/Build/Products/Debug-iphonesimulator/ClaudeVision.app
           xcrun simctl status_bar "$device" override --time 9:41 --batteryLevel 100
           mkdir shots
-          shot() { # name appearance tab
+          shot() { # name appearance tab [module]
             xcrun simctl ui "$device" appearance "$2"
             xcrun simctl terminate "$device" com.lvnatixx.argos 2>/dev/null || true
-            xcrun simctl launch "$device" com.lvnatixx.argos -tab "$3" -AppleLanguages '(fr)' -AppleLocale fr_FR
+            xcrun simctl launch "$device" com.lvnatixx.argos -tab "$3" -module "${4:-}" -AppleLanguages '(fr)' -AppleLocale fr_FR
             sleep 30 # a first frame can take long on the virtual machine
             xcrun simctl io "$device" screenshot "shots/$1.png"
           }
@@ -138,6 +138,7 @@ jobs:
           shot journal light journal
           shot modules light modules
           shot reglages light settings
+          for module in capture sona trains tasks; do shot "module-$module" light modules "$module"; done
           # A closed app leaves no screen to look at: keep what it said and why it stopped.
           xcrun simctl spawn "$device" log show --last 5m --style compact \
             --predicate 'eventMessage CONTAINS "com.lvnatixx.argos" OR (process == "ClaudeVision" AND (messageType == error OR messageType == fault))' \
