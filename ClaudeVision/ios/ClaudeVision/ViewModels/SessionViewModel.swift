@@ -100,6 +100,8 @@ class SessionViewModel: ObservableObject {
     let sona = SonaClient()
     let trains = TrainClient()
     @Published private(set) var tasks: [LaunchedTask] = LaunchedTask.load()
+    /// Whether the server has a routine to fire; nil until it has said so.
+    @Published private(set) var tasksReady: Bool?
     /// Changes when the glasses' 3D model has been downloaded.
     @Published private(set) var modelStamp = 0
     /// Argos is on: it listens, whether or not the server answers.
@@ -922,8 +924,9 @@ class SessionViewModel: ObservableObject {
     func refreshFromServer() async {
         let server = server
         await captures.send(to: server)
-        if let address = (try? await server.settings())?.sonaURL, let url = URL(string: address), url.scheme == "https" {
-            sona.baseURL = url
+        if let settings = try? await server.settings() {
+            tasksReady = settings.tasks
+            if let url = settings.sonaURL.flatMap({ URL(string: $0) }), url.scheme == "https" { sona.baseURL = url }
         }
         // A model already on the phone (downloaded, or put there by hand in Files) is kept.
         let own = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("glasses.usdz")

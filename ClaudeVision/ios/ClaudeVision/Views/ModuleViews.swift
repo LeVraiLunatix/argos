@@ -28,7 +28,9 @@ struct ModulesView: View {
                 row("« Dis Argos »", "À voix haute ou avec le bouton", status: "Actif", ready: true)
                 link(.sona, "Lancer et aimer un titre", status: sona.signedIn ? "Actif" : "À connecter", ready: sona.signedIn)
                 link(.trains, "Prochains trains en Île-de-France", status: trains.hasKey ? "Actif" : "Clé à ajouter", ready: trains.hasKey)
-                link(.tasks, "Ce qui peut attendre · serveur requis", status: "Actif", ready: true)
+                link(.tasks, "Ce qui peut attendre · serveur requis",
+                     status: session.tasksReady == true ? "Actif" : session.tasksReady == false ? "À régler" : "Inconnu",
+                     ready: session.tasksReady == true)
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Module.self) { module in

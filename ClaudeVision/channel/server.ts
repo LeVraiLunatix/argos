@@ -633,7 +633,7 @@ Bun.serve({
     // ── Argos app: settings, 3D model, captures, background tasks ──────
     if (['/app-config', '/model', '/capture', '/task'].includes(url.pathname)) {
       if (!checkAuth(req)) return unauthorized()
-      if (url.pathname === '/app-config' && req.method === 'GET') return Response.json(readJSON(APP_FILE))
+      if (url.pathname === '/app-config' && req.method === 'GET') return Response.json({ ...readJSON(APP_FILE), tasks: existsSync(ROUTINE_FILE) })
       if (url.pathname === '/model' && req.method === 'GET') {
         if (!existsSync(MODEL_FILE)) return new Response('404', { status: 404 })
         return new Response(Bun.file(MODEL_FILE), { headers: { 'content-type': 'model/vnd.usdz+zip' } })

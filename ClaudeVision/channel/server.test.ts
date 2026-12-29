@@ -89,11 +89,11 @@ test('the model and app settings need the token and may be absent', async () => 
   try {
     expect((await fetch(`${s.base}/model`)).status).toBe(401)
     expect((await fetch(`${s.base}/model`, { headers: s.auth })).status).toBe(404)
-    expect(await (await fetch(`${s.base}/app-config`, { headers: s.auth })).json()).toEqual({})
+    expect(await (await fetch(`${s.base}/app-config`, { headers: s.auth })).json()).toEqual({ tasks: false })
     writeFileSync(join(s.state, 'glasses.usdz'), 'model')
     writeFileSync(join(s.state, 'app.json'), '{"sonaURL":"https://sona.example"}')
     expect(await (await fetch(`${s.base}/model`, { headers: s.auth })).text()).toBe('model')
-    expect(await (await fetch(`${s.base}/app-config`, { headers: s.auth })).json()).toEqual({ sonaURL: 'https://sona.example' })
+    expect(await (await fetch(`${s.base}/app-config`, { headers: s.auth })).json()).toEqual({ sonaURL: 'https://sona.example', tasks: false })
   } finally { s.stop() }
 }, 15000)
 

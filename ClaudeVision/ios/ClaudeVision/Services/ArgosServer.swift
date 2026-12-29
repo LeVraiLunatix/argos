@@ -6,7 +6,7 @@ struct ArgosServer {
 
     enum Failure: Error { case unreachable, notConfigured, refused(Int) }
 
-    struct Settings: Decodable { var sonaURL: String? }
+    struct Settings: Decodable { var sonaURL: String?; var tasks: Bool? }
 
     private func request(_ path: String, method: String = "GET", timeout: TimeInterval = 15) -> URLRequest {
         var request = URLRequest(url: config.baseURL.appendingPathComponent(path))
