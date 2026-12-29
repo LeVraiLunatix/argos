@@ -72,3 +72,12 @@ precondition(trains[0].line == "C01730" && trains[0].platform == "2" && !trains[
 precondition(trains[1].cancelled)
 precondition(Departure.parse(Data("{}".utf8)) == nil)
 print("Intents and departures: OK")
+
+// The settings a personal copy carries apply once, and a broken file changes nothing.
+var perso = ClaudeConfig()
+let mine = Data(#"{"stamp":"a","host":"box.ts.net","port":18790,"token":"abc"}"#.utf8)
+precondition(perso.apply(perso: mine, after: nil) == "a" && perso.gatewayHost == "box.ts.net" && perso.channelToken == "abc")
+perso.gatewayHost = "other.ts.net"
+precondition(perso.apply(perso: mine, after: "a") == nil && perso.gatewayHost == "other.ts.net")
+precondition(perso.apply(perso: Data("{}".utf8), after: nil) == nil && perso.gatewayHost == "other.ts.net")
+print("Personal settings: OK")

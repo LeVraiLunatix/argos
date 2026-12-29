@@ -44,7 +44,7 @@ jobs:
       - name: French trigger words
         working-directory: ClaudeVision/ios
         run: |
-          swiftc -o words ClaudeVision/Services/HomeAssistantClient.swift ClaudeVision/Services/Keychain.swift ClaudeVision/Models/WakeWord.swift ClaudeVision/Models/Intent.swift ClaudeVision/Models/Departure.swift Tests/main.swift
+          swiftc -o words ClaudeVision/Services/HomeAssistantClient.swift ClaudeVision/Services/Keychain.swift ClaudeVision/Models/WakeWord.swift ClaudeVision/Models/Intent.swift ClaudeVision/Models/Departure.swift ClaudeVision/Models/ClaudeConfig.swift Tests/main.swift
           ./words
       - run: brew install xcodegen
       - name: Build without signing

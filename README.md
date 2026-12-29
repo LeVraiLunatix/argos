@@ -30,6 +30,8 @@ Le bouton des lunettes remplace le mot d'activation : un appui pour parler, deux
 
 L'app publiée est compilée avec l'identifiant d'équipe Apple de l'auteur, que le SDK de Meta compare à la signature. Avec ton propre compte, compile ta version : dans l'onglet **Actions**, lance « Build Argos » avec ton Team ID.
 
+Pour une copie déjà réglée sur ton serveur (sans rien taper), lance `sudo bash ~/argos-setup/vps/perso.sh` sur le serveur, télécharge le lien affiché avec Safari (Tailscale activé), puis dans AltStore : Mes apps, **+**, choisis le fichier. Une seule fois suffit : les mises à jour suivantes gardent les réglages. Ce fichier contient le jeton, ne le partage pas.
+
 Dans l'app Meta AI, active le **mode développeur** (Réglages, puis touche plusieurs fois le numéro de version), puis autorise Argos depuis l'écran d'accueil.
 
 ## Installer le serveur

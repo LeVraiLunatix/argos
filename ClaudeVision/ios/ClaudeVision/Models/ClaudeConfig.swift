@@ -155,6 +155,29 @@ struct ClaudeConfig: Codable {
     }
 
     static func load() -> ClaudeConfig {
+        var config = saved()
+        if let url = Bundle.main.url(forResource: "perso", withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let stamp = config.apply(perso: data, after: UserDefaults.standard.string(forKey: "persoStamp")) {
+            config.save()
+            UserDefaults.standard.set(stamp, forKey: "persoStamp")
+        }
+        return config
+    }
+
+    /// A personal copy of the app carries its owner's server in "perso.json" (vps/perso.sh
+    /// adds it; the public release never has it). It applies once, so a later change in
+    /// Settings stays. Returns the copy's stamp when it was applied.
+    mutating func apply(perso data: Data, after applied: String?) -> String? {
+        struct Perso: Decodable { var stamp, host, token: String; var port: Int }
+        guard let perso = try? JSONDecoder().decode(Perso.self, from: data), perso.stamp != applied else { return nil }
+        gatewayHost = perso.host
+        gatewayPort = perso.port
+        channelToken = perso.token
+        return perso.stamp
+    }
+
+    private static func saved() -> ClaudeConfig {
         guard let data = UserDefaults.standard.data(forKey: storageKey),
               var config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
             var fresh = ClaudeConfig()
