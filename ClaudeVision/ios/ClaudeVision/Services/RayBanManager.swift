@@ -602,10 +602,4 @@ class RayBanManager: NSObject, ObservableObject {
         hingeState = .unknown
         thermalLevel = .unknown
     }
-
-    func cleanup() {
-        stop()
-        registrationTask?.cancel()
-        registrationTask = nil
-    }
 }

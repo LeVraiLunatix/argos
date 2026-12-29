@@ -302,19 +302,6 @@ class SessionViewModel: ObservableObject {
 
     // MARK: - Voice
 
-    func toggleListening() {
-        if state == .standby {
-            talkPressed("screen")
-            return
-        }
-        if speechManager.isListening {
-            speechManager.stopListening()
-            state = .idle
-        } else {
-            startListening()
-        }
-    }
-
     /// Wake-word mode: true while what's said next will be sent without the wake word
     /// (after the wake word alone, a glasses button press, or a reply that asked a question).
     private var armed = false
