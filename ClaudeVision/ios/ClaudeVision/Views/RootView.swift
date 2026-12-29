@@ -99,7 +99,7 @@ struct ModulesView: View {
     private let modules = [
         ("Assistant", "Voix et photo · serveur requis", true),
         ("Capture", "Notes, idées, photos", false),
-        ("« Dis Argos »", "Mot d'activation", false),
+        ("« Dis Argos »", "À voix haute ou avec le bouton", true),
         ("Sona", "Lancer et liker un titre", false),
         ("Transports", "Prochains trains en Île-de-France", false),
         ("Tâches de fond", "Ce qui peut attendre", false),

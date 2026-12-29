@@ -44,20 +44,30 @@ struct HomeAssistantClient {
     /// Narrower than needsVision: only phrases that clearly point at something in view,
     /// so the camera turns on by itself for "turn off that lamp" but not "is it going to rain".
     static func pointsAtSomething(_ text: String) -> Bool {
-        let words = text.lowercased()
+        // French: "c'est quoi" always looks; "ça" does too, except in set phrases like "ça va".
+        let spoken = text.lowercased().replacingOccurrences(of: "’", with: "'")
+        if spoken.contains("c'est quoi") || spoken.contains("qu'est-ce que c'est") { return true }
+        let plain = spoken.replacingOccurrences(
+            of: "\\b(ça (va|marche|y est|dépend|suffit|roule|fait)|comme ça|c'est ça|comment ça(?! s))",
+            with: " ", options: .regularExpression)
+        let words = plain
             .components(separatedBy: CharacterSet.letters.union(CharacterSet(charactersIn: "'")).inverted)
             .filter { !$0.isEmpty }
         let strong: Set<String> = ["this", "these", "those", "look", "looking", "see", "seeing", "remember",
             // Spanish: "¿qué es esto?", "mira", "¿qué ves?", "¿qué estoy viendo?", "las luces de aquí"
             "esto", "estos", "estas", "mira", "mirando", "ves", "veo", "viendo", "recuerda", "acuérdate",
-            "aquí", "acá", "ahí", "ver", "míralo", "mírala", "míralos", "fíjate", "checa", "observa", "enfrente"]
+            "aquí", "acá", "ahí", "ver", "míralo", "mírala", "míralos", "fíjate", "checa", "observa", "enfrente",
+            // French
+            "ça", "ceci", "cela", "regarde", "regardes", "regardez", "regarder", "vois", "voyez", "photo", "devant"]
         if !Set(words).isDisjoint(with: strong) { return true }
         let things: Set<String> = ["lamp", "light", "lights", "thing", "one", "device", "speaker", "tv", "switch", "plug", "room",
             // Spanish
             "lámpara", "lampara", "luz", "luces", "foco", "focos", "cosa", "aparato", "bocina", "tele",
-            "televisión", "contacto", "enchufe", "apagador", "cuarto"]
+            "televisión", "contacto", "enchufe", "apagador", "cuarto",
+            // French
+            "truc", "machin", "objet", "chose", "lampe", "lumière", "appareil", "plante", "produit", "panneau", "texte", "étiquette"]
         // "that lamp", and in Spanish "esa lámpara", "este foco", "ese aparato".
-        let thatWords: Set<String> = ["that", "ese", "esa", "este", "esta"]
+        let thatWords: Set<String> = ["that", "ese", "esa", "este", "esta", "ce", "cet", "cette", "ces"]
         for (i, w) in words.enumerated() where thatWords.contains(w) && i + 1 < words.count && things.contains(words[i + 1]) {
             return true
         }
@@ -71,7 +81,9 @@ struct HomeAssistantClient {
         let pointing: Set<String> = ["this", "that", "these", "those", "here", "it", "them", "there", "remember",
             // Spanish
             "esto", "eso", "este", "esta", "ese", "esa", "estos", "estas", "esos", "esas", "aquí", "acá", "ahí",
-            "allí", "recuerda"]
+            "allí", "recuerda",
+            // French
+            "ça", "ceci", "cela", "ce", "cet", "cette", "ces", "ici", "là"]
         return !words.isDisjoint(with: pointing)
     }
 

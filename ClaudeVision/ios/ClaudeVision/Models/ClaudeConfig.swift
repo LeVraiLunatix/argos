@@ -44,16 +44,16 @@ struct ClaudeConfig: Codable {
     /// New installs start in "wake": with glasses on, "always" also sends what other
     /// people and the TV say.
     var listenMode: String = "wake"
-    var wakeWord: String = "Claude"
+    var wakeWord: String = "Argos"
     /// Spoken language, as a locale: "en-US", "es-MX" or "fr-FR". Sets speech recognition,
     /// the iPhone voice, and Home Assistant's language. It doesn't change the app's
     /// screens, which follow the iPhone's language. First launch: matches the iPhone.
     var language: String = ClaudeConfig.defaultLanguage
 
-    /// The iPhone's preferred language when we support it, else "en-US".
+    /// The iPhone's preferred language when we support it, else French.
     static var defaultLanguage: String {
         let code = String((Locale.preferredLanguages.first ?? "en").prefix(2)).lowercased()
-        return supportedLanguages.first { $0.id.hasPrefix(code) }?.id ?? "en-US"
+        return supportedLanguages.first { $0.id.hasPrefix(code) }?.id ?? "fr-FR"
     }
 
     static let supportedLanguages: [(id: String, name: String)] = [
@@ -187,6 +187,8 @@ extension ClaudeConfig {
         // Saved settings from before the default changed keep listening the way they did.
         listenMode = try c.decodeIfPresent(String.self, forKey: .listenMode) ?? "always"
         wakeWord = try c.decodeIfPresent(String.self, forKey: .wakeWord) ?? wakeWord
+        // Saved by the app before it was called Argos.
+        if wakeWord == "Claude" { wakeWord = "Argos" }
         language = try c.decodeIfPresent(String.self, forKey: .language) ?? language
     }
 }

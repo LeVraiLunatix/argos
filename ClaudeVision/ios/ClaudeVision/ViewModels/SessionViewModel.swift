@@ -174,6 +174,7 @@ class SessionViewModel: ObservableObject {
         speechManager.stopSpeaking()
         speechManager.speak(config.isSpanish
             ? "Así sueno cuando te contesto."
+            : config.languageCode == "fr" ? "Voilà ma voix quand je te réponds."
             : "This is how I sound when I answer.")
     }
 
@@ -527,7 +528,7 @@ class SessionViewModel: ObservableObject {
     }
 
     private func gate(_ text: String) -> String? {
-        let stripped = Self.stripWakeWord(text, word: config.wakeWord)
+        let stripped = WakeWord.strip(text, word: config.wakeWord)
         if buttonOnly { return armed ? (stripped ?? text) : nil }
         if !wakeMode { return stripped ?? text }
         if let rest = stripped {
@@ -542,32 +543,6 @@ class SessionViewModel: ObservableObject {
         return armed ? text : nil
     }
 
-    /// "Hey Claude, turn off the lamp" -> "turn off the lamp"; "Hey Claude" -> "";
-    /// no wake word at the start -> nil. Accepts common mishearings of some names.
-    static func stripWakeWord(_ text: String, word: String) -> String? {
-        let w = word.lowercased().trimmingCharacters(in: .whitespaces)
-        guard !w.isEmpty else { return nil }
-        var variants = [String]()
-        // Longest first, so "Mark's" isn't cut short at "Mark".
-        if w == "mars" { variants += ["mars's", "mark's", "mar's", "mars'", "marks", "mark"] }
-        // Spanish recognition tends to hear "Claude" as "Clod", "Clot", "Cloud" or "Claud".
-        if w == "claude" { variants += ["claude's", "cloud's", "clouds", "cloud", "claud", "clod", "clot", "clode", "clau"] }
-        variants.append(NSRegularExpression.escapedPattern(for: w))
-        // Greetings in English and Spanish: "Hey Claude", "Oye Claude", "Hola Claude".
-        let greetings = "hey|hi|hay|okay|ok|yo|oye|óyeme|oyes|hola|ey|ei|oiga"
-        let pattern = "^\\W*(?:(?:" + greetings + ")[\\s,]+)?(?:" + variants.joined(separator: "|") + ")\\b[\\s,.!?¡:;-]*"
-        guard let re = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
-        let ns = text as NSString
-        guard let m = re.firstMatch(in: text, range: NSRange(location: 0, length: ns.length)) else { return nil }
-        var rest = ns.substring(from: m.range.upperBound).trimmingCharacters(in: .whitespacesAndNewlines)
-        // Capitalize the first letter, after a Spanish "¿" if there is one.
-        let lead = rest.hasPrefix("¿") ? "¿" : ""
-        var body = rest.dropFirst(lead.count)
-        if let first = body.first { body = Substring(first.uppercased()) + body.dropFirst() }
-        rest = lead + body
-        return rest
-    }
-
     func startListening() {
         if speechManager.isSpeaking {
             speechManager.stopSpeaking()
@@ -580,9 +555,7 @@ class SessionViewModel: ObservableObject {
             return
         }
         do {
-            speechManager.contextualStrings = config.isSpanish
-                ? ["Oye \(config.wakeWord)", "Hola \(config.wakeWord)", config.wakeWord]
-                : ["Hey \(config.wakeWord)", config.wakeWord]
+            speechManager.contextualStrings = WakeWord.hints(config.wakeWord, language: config.languageCode)
             try speechManager.startListening()
             if micFailures > 0 { print("[Session] Mic back after \(micFailures) failed starts") }
             micFailures = 0
@@ -650,7 +623,7 @@ class SessionViewModel: ObservableObject {
                 guard let self, !self.config.cameraOff, !self.rayBanManager.cameraOn, !partial.isEmpty,
                       HomeAssistantClient.pointsAtSomething(partial) else { return }
                 let addressed = !self.wakeMode || self.armed
-                    || Self.stripWakeWord(partial, word: self.config.wakeWord) != nil
+                    || WakeWord.strip(partial, word: self.config.wakeWord) != nil
                 guard addressed else { return }
                 print("[Session] Pointing words heard, warming camera")
                 Task { await self.rayBanManager.startCamera() }

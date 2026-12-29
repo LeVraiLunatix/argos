@@ -37,6 +37,11 @@ jobs:
         run: |
           [[ "$TEAM_ID" =~ ^[A-Z0-9]{10}$ ]] || { echo "Team ID: 10 capital letters or digits"; exit 1; }
           [[ "$BUNDLE_ID" =~ ^[A-Za-z0-9]+(\.[A-Za-z0-9]+)+$ ]] || { echo "App identifier: letters, digits and dots"; exit 1; }
+      - name: French trigger words
+        working-directory: ClaudeVision/ios
+        run: |
+          swiftc -o words ClaudeVision/Services/HomeAssistantClient.swift ClaudeVision/Models/WakeWord.swift Tests/main.swift
+          ./words
       - run: brew install xcodegen
       - name: Build without signing
         working-directory: ClaudeVision/ios
