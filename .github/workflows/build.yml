@@ -100,7 +100,7 @@ jobs:
             xcrun simctl ui "$device" appearance "$2"
             xcrun simctl terminate "$device" com.lvnatixx.argos 2>/dev/null || true
             xcrun simctl launch "$device" com.lvnatixx.argos -tab "$3" -AppleLanguages '(fr)' -AppleLocale fr_FR
-            sleep 12
+            sleep 30 # a first frame can take long on the virtual machine
             xcrun simctl io "$device" screenshot "shots/$1.png"
           }
           # First launch attached to the console: it shows why the app stops, if it does.

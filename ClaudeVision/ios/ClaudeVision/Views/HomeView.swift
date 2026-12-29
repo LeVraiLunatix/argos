@@ -43,11 +43,12 @@ struct HomeView: View {
     private var status: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Batterie des lunettes").font(.footnote).foregroundStyle(Theme.soft).padding(.top, 20)
-            Text(glasses.batteryLevel.map { "\($0) %" } ?? "—")
-                .font(.system(size: 92, weight: .regular, design: .serif))
+            Text(glasses.batteryLevel.map { "\($0) %" } ?? "Inconnue")
+                .font(.system(size: glasses.batteryLevel == nil ? 48 : 92, weight: .regular, design: .serif))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
                 .accessibilityLabel(glasses.batteryLevel.map { "\($0) pour cent" } ?? "Inconnue")
+                .padding(.vertical, glasses.batteryLevel == nil ? 8 : 0)
             Text(chargeText).font(.subheadline).foregroundStyle(Theme.soft)
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                 stat("Portées", donText)
