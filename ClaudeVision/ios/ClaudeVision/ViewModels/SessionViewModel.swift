@@ -59,15 +59,7 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    // Frame sources
-    // Remembered between launches so you don't have to reselect Meta Ray-Ban.
-    // Glasses only: the iPhone-camera source was removed from the UI.
-    @Published var activeFrameSource: FrameSourceType = .rayBan {
-        didSet {
-            UserDefaults.standard.set(activeFrameSource.rawValue, forKey: "activeFrameSource")
-            switchFrameSource()
-        }
-    }
+    // Glasses
     @Published var frameSourceStatus: FrameSourceStatus = .disconnected
     @Published var glassesCameraOn = false
     /// The next request was started with a double press, so it should include what the glasses see.
@@ -85,13 +77,8 @@ class SessionViewModel: ObservableObject {
     // Mode system
     @Published var modeManager = ModeManager()
 
-    // QR/Barcode toast
-    @Published var codeToastMessage: String?
-    @Published var codeToastDetectedCode: DetectedCode?
-
     let bridge: ClaudeBridge
     let speechManager = SpeechManager()
-    let cameraManager = CameraManager()
     let rayBanManager = RayBanManager()
     private var cancellables = Set<AnyCancellable>()
 
@@ -116,7 +103,6 @@ class SessionViewModel: ObservableObject {
         self.bridge = ClaudeBridge(config: config)
         setupBindings()
         setupBridgeCallbacks()
-        setupCodeDetection()
         rayBanManager.startMonitoringRegistration()
         speechManager.configureElevenLabs(
             apiKey: config.elevenLabsAPIKey,
@@ -139,7 +125,7 @@ class SessionViewModel: ObservableObject {
         rayBanManager.$connectionStatus
             .receive(on: RunLoop.main)
             .sink { [weak self] status in
-                guard let self, self.activeFrameSource == .rayBan else { return }
+                guard let self else { return }
                 self.frameSourceStatus = status
                 if status.isConnected { self.autoStartListening() }
             }
@@ -242,7 +228,7 @@ class SessionViewModel: ObservableObject {
                     self.state = .idle
                     self.errorMessage = nil
                     try? AudioSessionManager.shared.configureForVoiceChat()
-                    self.startActiveFrameSource()
+                    self.startGlasses()
                     self.autoStartListening()
                     Task { await self.refreshFromServer() }
                 }
@@ -256,67 +242,13 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    // MARK: - QR/Barcode Detection
-
-    private func setupCodeDetection() {
-        cameraManager.$lastDetectedCode
-            .compactMap { $0 }
-            .receive(on: RunLoop.main)
-            .sink { [weak self] code in
-                guard let self else { return }
-                self.handleDetectedCode(code)
-            }
-            .store(in: &cancellables)
-    }
-
-    private func handleDetectedCode(_ code: DetectedCode) {
-        if modeManager.activeMode.id == "qr_scanner" {
-            // In QR Scanner mode: automatically send to Claude
-            let message = scannedMessage(code)
-            Task { await self.sendText(message) }
-        } else {
-            // In other modes: show a toast notification
-            codeToastDetectedCode = code
-            codeToastMessage = "\(code.type): \(code.value)"
-            // Auto-dismiss toast after 5 seconds
-            DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in
-                if self?.codeToastDetectedCode?.timestamp == code.timestamp {
-                    self?.codeToastMessage = nil
-                    self?.codeToastDetectedCode = nil
-                }
-            }
-        }
-    }
-
-    func sendCodeToChat(_ code: DetectedCode) {
-        codeToastMessage = nil
-        codeToastDetectedCode = nil
-        let message = scannedMessage(code)
-        Task { await self.sendText(message) }
-    }
-
-    private func scannedMessage(_ code: DetectedCode) -> String {
-        config.isSpanish
-            ? "Escaneé un código \(code.type): \(code.value). ¿Qué es?"
-            : "I scanned a \(code.type) code: \(code.value). What is this?"
-    }
-
-    func copyCodeToClipboard(_ code: DetectedCode) {
-        UIPasteboard.general.string = code.value
-        codeToastMessage = String(localized: "Copied!")
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.codeToastMessage = nil
-            self?.codeToastDetectedCode = nil
-        }
-    }
-
     // MARK: - Connection
 
     func connect() async {
         errorMessage = nil
         isLive = true
         try? AudioSessionManager.shared.configureForVoiceChat()
-        startActiveFrameSource()
+        startGlasses()
         autoStartListening()
         guard config.anyHostIsUsable else {
             errorMessage = config.hostProblem
@@ -342,7 +274,6 @@ class SessionViewModel: ObservableObject {
         isLive = false
         speechManager.shutdownMic()
         speechManager.stopSpeaking()
-        cameraManager.stop()
         rayBanManager.stop()
         bridge.disconnect()
         frameSourceStatus = .disconnected
@@ -363,38 +294,12 @@ class SessionViewModel: ObservableObject {
         await rayBanManager.register()
     }
 
-    // MARK: - Frame Source
+    // MARK: - Glasses
 
-    private func switchFrameSource() {
-        cameraManager.stop()
-        rayBanManager.stop()
-
-        if activeFrameSource == .rayBan {
-            // Reconfigure audio session for Bluetooth, then route mic
-            try? AudioSessionManager.shared.configureForVoiceChat()
-            // Retry mic routing after DAT SDK has had time to set up streaming
-            // The SDK may reset the audio route when it starts
-            // No timed re-routing here: changing the audio route while the DAT session starts makes the glasses report "Device unavailable".
-            if isLive && !speechManager.isListening {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { [weak self] in
-                    self?.startListening()
-                }
-            }
-        }
-        startActiveFrameSource()
-    }
-
-    private func startActiveFrameSource() {
+    private func startGlasses() {
         do {
-            switch activeFrameSource {
-            case .iPhone:
-                cameraManager.configure(frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
-                try cameraManager.start()
-                frameSourceStatus = .connected
-            case .rayBan:
-                rayBanManager.configure(frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
-                try rayBanManager.start()
-            }
+            rayBanManager.configure(frameInterval: config.videoFrameInterval, jpegQuality: config.videoJPEGQuality)
+            try rayBanManager.start()
             errorMessage = nil
         } catch {
             frameSourceStatus = .error(error.localizedDescription)
@@ -798,18 +703,9 @@ class SessionViewModel: ObservableObject {
         // Vision modes were removed; the session's own instructions cover behavior.
         let fullText = text
 
-        // Grab latest frame
-        var image: Data?
-        let source: String
-        switch activeFrameSource {
-        case .iPhone:
-            image = cameraManager.consumeFrame()
-            source = "iphone"
-        case .rayBan:
-            // Camera runs only on demand: a double press, or words like "this"/"that".
-            image = wantsLook ? await rayBanManager.captureFrame() : nil
-            source = "rayban"
-        }
+        // Camera runs only on demand: a double press, or words like "this"/"that".
+        let image = wantsLook ? await rayBanManager.captureFrame() : nil
+        let source = "rayban"
         if let image { showSentPhoto(image, for: userMessage.id) }
 
         if bridge.mode == .channel {
@@ -874,7 +770,7 @@ class SessionViewModel: ObservableObject {
             }
         case .photo(let caption):
             guard !config.cameraOff else { return say("La photo est désactivée.") }
-            let image = activeFrameSource == .rayBan ? await rayBanManager.captureFrame() : cameraManager.consumeFrame()
+            let image = await rayBanManager.captureFrame()
             guard let image else { return say("Je n'ai pas pu prendre la photo.") }
             if let i = transcript.indices.last { showSentPhoto(image, for: transcript[i].id) }
             keep(.photo, text: caption, photo: image)
