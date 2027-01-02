@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum Module: String, Hashable, CaseIterable {
-    case capture, sona, trains, tasks
+    case capture, sona, trains, tasks, ai
 
     var name: String {
         switch self {
@@ -9,6 +9,7 @@ enum Module: String, Hashable, CaseIterable {
         case .sona: return "Sona"
         case .trains: return "Transports"
         case .tasks: return "Tâches de fond"
+        case .ai: return "Intelligence"
         }
     }
 }
@@ -25,6 +26,9 @@ struct ModulesView: View {
                 row("Assistant", "Voix et photo · serveur requis", status: session.isConnected ? "Actif" : "Injoignable",
                     ready: session.isConnected)
                 link(.capture, "Notes, idées, photos · marche sans serveur", status: "Actif", ready: true)
+                link(.ai, "Budget, profils, dépenses · serveur requis",
+                     status: session.usage.map { $0.usesAPI ? "\(UsageReport.dollars($0.stats.spentUSD))" : "Gratuit" } ?? "Inconnu",
+                     ready: session.usage != nil)
                 row("« Dis Argos »", "À voix haute ou avec le bouton", status: "Actif", ready: true)
                 link(.sona, "Lancer et aimer un titre", status: sona.signedIn ? "Actif" : "À connecter", ready: sona.signedIn)
                 link(.trains, "Prochains trains en Île-de-France", status: trains.hasKey ? "Actif" : "Clé à ajouter", ready: trains.hasKey)
@@ -39,6 +43,7 @@ struct ModulesView: View {
                 case .sona: SonaView(sona: sona)
                 case .trains: TrainsView(trains: trains)
                 case .tasks: TasksView(session: session)
+                case .ai: IntelligenceView(session: session)
                 }
             }
         }

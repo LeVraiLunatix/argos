@@ -28,6 +28,11 @@ struct ClaudeConfig: Codable {
     var cameraOff: Bool { cameraMode == "off" }
     /// Send a real photo from the glasses (sharper) instead of a frame of the live video.
     var highQualityPhotos: Bool = true
+    /// How much Argos may lean on the paid model: "offline" (iPhone only), "economy",
+    /// "balanced" or "performance". The server keeps the budget and the prices.
+    var aiProfile: String = "economy"
+    /// Seconds between two looks in Live Vision.
+    var liveInterval: Double = 5
     /// A soft looping tone while Claude works on an answer.
     var thinkingSound: Bool = true
     /// How fast replies are spoken: 1.0 = normal, 0.7 slower, up to 1.5 faster.
@@ -197,6 +202,8 @@ extension ClaudeConfig {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         gatewayHost = try c.decodeIfPresent(String.self, forKey: .gatewayHost) ?? gatewayHost
         gatewayPort = try c.decodeIfPresent(Int.self, forKey: .gatewayPort) ?? gatewayPort
+        aiProfile = try c.decodeIfPresent(String.self, forKey: .aiProfile) ?? aiProfile
+        liveInterval = try c.decodeIfPresent(Double.self, forKey: .liveInterval) ?? liveInterval
         videoFrameInterval = try c.decodeIfPresent(TimeInterval.self, forKey: .videoFrameInterval) ?? videoFrameInterval
         videoJPEGQuality = try c.decodeIfPresent(Double.self, forKey: .videoJPEGQuality) ?? videoJPEGQuality
         speechPauseThreshold = try c.decodeIfPresent(TimeInterval.self, forKey: .speechPauseThreshold) ?? speechPauseThreshold

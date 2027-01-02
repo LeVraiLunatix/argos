@@ -2,11 +2,24 @@ import Foundation
 import AVFoundation
 import Network
 
+/// One answer from the server.
+struct ServerReply {
+    var text: String
+    var audioURL: String?
+    /// The model that answered, when the server asked the API itself.
+    var model: String?
+    /// Why no model was asked: "budget", "disabled", "offline"…
+    var blocked: String?
+    /// A Live Vision description.
+    var live = false
+}
+
 /// Bridges the iOS app to the channel server (WebSocket → Claude Code session).
 class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     @Published var isConnected: Bool = false
     // Callbacks
-    var onReply: ((String, String?) -> Void)?    // (text, audioURL?)
+    var onReply: ((ServerReply) -> Void)?
+    var onBudget: ((Int) -> Void)?              // a threshold of the monthly budget passed
     var onStatus: ((String) -> Void)?
     var onDisconnect: (() -> Void)?
 
@@ -223,7 +236,11 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                     fullAudioUrl = nil
                 }
                 print("[Bridge] Reply: \(FileLog.words(replyText.prefix(80)))")
-                self.onReply?(replyText, fullAudioUrl)
+                self.onReply?(ServerReply(text: replyText, audioURL: fullAudioUrl, model: json["model"] as? String,
+                                          blocked: json["blocked"] as? String, live: json["live"] as? Bool ?? false))
+
+            case "budget":
+                if let level = json["level"] as? Int { self.onBudget?(level) }
 
             default:
                 break
@@ -233,13 +250,21 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     // MARK: - Send Messages
 
+    /// Drops the request the server is working on.
+    func cancel() {
+        webSocket?.send(.string(#"{"type":"cancel"}"#)) { _ in }
+    }
+
     /// Send text + optional image via WebSocket
-    func sendMessage(text: String, image: Data? = nil, source: String = "iphone") {
+    func sendMessage(text: String, image: Data? = nil, source: String = "iphone", premium: Bool = false, live: Bool = false) {
         var payload: [String: Any] = [
             "id": "ios-\(Date().timeIntervalSince1970)",
             "text": text,
             "source": source,
         ]
+
+        if premium { payload["premium"] = true }
+        if live { payload["live"] = true }
 
         if let imageData = image {
             payload["image"] = imageData.base64EncodedString()
@@ -272,7 +297,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     }
 
     /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
-    func uploadImage(text: String, image: Data, source: String = "iphone") async throws {
+    func uploadImage(text: String, image: Data, source: String = "iphone", premium: Bool = false) async throws {
         let url = config.baseURL.appendingPathComponent("upload")
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
@@ -288,6 +313,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             ("id", "ios-\(Date().timeIntervalSince1970)"),
             ("text", text),
             ("source", source),
+            ("premium", premium ? "true" : "false"),
         ]
         for (key, value) in fields {
             body.append("--\(boundary)\r\n".data(using: .utf8)!)

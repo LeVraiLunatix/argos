@@ -10,6 +10,44 @@ enum Intent: Equatable {
     case pause, resume, next, previous, like, nowPlaying
     case trains(from: String?, toward: String?)
     case task(String)   // empty: ask what to do
+    // Free on the phone: none of these reaches the server.
+    case time, date, battery, volume, stop, readText, spending, paidOff
+    case calculate(Double)
+    case profile(String)   // "offline", "economy", "balanced" or "performance"
+    case open(String)      // an app, by the name below
+
+    /// The apps "ouvre …" knows, and the address that opens each one.
+    static let apps = ["plans": "maps://", "musique": "music://", "apple music": "music://", "spotify": "spotify://",
+                       "youtube": "youtube://", "whatsapp": "whatsapp://", "instagram": "instagram://"]
+
+    /// "12 fois 15", "20 % de 80": the result, or nil when it is not plain arithmetic.
+    static func calculation(_ said: String) -> Double? {
+        var text = " \(said) "
+        let words = [("(?<=\\d)[ \u{00A0}\u{202F}](?=\\d{3}(?!\\d))", ""), (" virgule ", "."), ("(?<=\\d),(?=\\d)", "."),
+                     (" (?:multiplie par|fois|x) |×", " * "), (" (?:divise par|sur) |÷", " / "), (" plus ", " + "),
+                     (" moins |−", " - "), ("(?:%| pour ?cent) (?:de|d') ?", " p ")]
+        for (pattern, symbol) in words {
+            text = text.replacingOccurrences(of: pattern, with: symbol, options: .regularExpression)
+        }
+        for symbol in ["+", "-", "*", "/"] { text = text.replacingOccurrences(of: symbol, with: " \(symbol) ") }
+        let parts = text.split(whereSeparator: \.isWhitespace).map(String.init)
+        guard parts.count >= 3, parts.count % 2 == 1, let first = Double(parts[0]) else { return nil }
+        // Multiplications and percentages first, then the sum of what is left.
+        var terms = [first]
+        for i in stride(from: 1, to: parts.count, by: 2) {
+            guard let value = Double(parts[i + 1]) else { return nil }
+            switch parts[i] {
+            case "*": terms[terms.count - 1] *= value
+            case "/": guard value != 0 else { return nil }; terms[terms.count - 1] /= value
+            case "p": terms[terms.count - 1] *= value / 100
+            case "+": terms.append(value)
+            case "-": terms.append(-value)
+            default: return nil
+            }
+        }
+        let total = terms.reduce(0, +)
+        return total.isFinite ? total : nil
+    }
 
     static func parse(_ text: String) -> Intent? {
         let original = text.replacingOccurrences(of: "’", with: "'")
@@ -36,6 +74,25 @@ enum Intent: Equatable {
             let length = plain.distance(from: found.lowerBound, to: found.upperBound)
             return String(original.dropFirst(start).prefix(length))
         }
+
+        if whole("stop|tais[- ]toi|chut|silence|arrete(?: de parler)?|annule(?: (?:ca|la demande))?|laisse tomber") { return .stop }
+        if whole("quelle heure (?:est[- ]il|il est)|il est quelle heure|donne[- ]moi l'heure") { return .time }
+        if whole("(?:on est |c'est |nous sommes )?quel jour(?: est[- ]on| sommes[- ]nous| on est)?|quelle (?:est la )?date(?: (?:d'aujourd'hui|est[- ]on|sommes[- ]nous))?|on est le combien") { return .date }
+        if whole("(?:(?:quel(?:le)? est )?(?:le )?niveau de |(?:il (?:me )?reste |j'ai )?combien de )?(?:la |ma )?batterie(?: (?:il (?:me )?reste|reste[- ]t[- ]il|des lunettes|de l'iphone|du telephone))?|combien (?:me )?reste[- ]t[- ]il de batterie") { return .battery }
+        if whole("(?:monte|augmente|baisse|diminue) (?:le )?(?:volume|son)|(?:parle )?(?:plus|moins) fort") { return .volume }
+        if whole("lis(?:[- ]moi)? (?:ca|ceci|ce texte|le texte|ce panneau|cette affiche|ce menu|cette etiquette|cette page|ce qui est (?:ecrit|marque))|qu'est[- ]ce (?:qui est|qu'il y a d') ?(?:ecrit|marque)(?: (?:la|ici|dessus))?|(?:c'est )?(?:ecrit|marque) quoi(?: (?:la|ici|dessus))?") { return .readText }
+        if whole("(?:(?:c'est quoi|quel est) )?(?:mon )?budget(?: (?:restant|du mois|ce mois[- ]ci))?|combien (?:j'ai|ai[- ]je) (?:deja )?depense(?: ce mois(?:[- ]ci)?)?|il me reste combien de budget") { return .spending }
+        if whole("(?:coupe|desactive|bloque|arrete) (?:les )?(?:requetes payantes|depenses)|arrete de depenser") { return .paidOff }
+        if let mode = group("^(?:(?:passe|mets[- ]toi|mets|active) (?:en |le |au )?)?mode (hors[- ]ligne|economie|economique|equilibre|performance)$") {
+            let name = mode.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: Locale(identifier: "fr_FR"))
+            return .profile(name.hasPrefix("hors") ? "offline" : name.hasPrefix("econom") ? "economy"
+                            : name.hasPrefix("equi") ? "balanced" : "performance")
+        }
+        if let app = group("^(?:ouvre|lance) (?:l'app(?:lication)? )?(plans|spotify|youtube|whatsapp|instagram|apple music|musique)$") {
+            return .open(app.lowercased())
+        }
+        let sum = plain.replacingOccurrences(of: "^(?:(?:dis[- ]moi )?(?:combien (?:font|fait|ca fait)|calcule|c'est combien) )", with: "", options: .regularExpression)
+        if sum.first?.isNumber == true, let result = calculation(sum) { return .calculate(result) }
 
         let song = "(?:chanson|titre|morceau|musique|son)"
         if whole("pause|(?:mets? )?(?:la musique )?en pause|(?:arrete|coupe|stoppe?|pause) (?:la )?\(song)|mets (?:la )?musique en pause") { return .pause }

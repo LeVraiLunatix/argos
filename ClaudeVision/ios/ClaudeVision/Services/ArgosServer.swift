@@ -62,6 +62,38 @@ struct ArgosServer {
         guard code == 200 else { throw Failure.refused(code) }
     }
 
+    // MARK: - API budget
+
+    func usage() async throws -> UsageReport {
+        let (data, code) = try await send(request("ai/usage"))
+        guard code == 200 else { throw Failure.refused(code) }
+        return try JSONDecoder().decode(UsageReport.self, from: data)
+    }
+
+    private func post(_ path: String, _ body: [String: Any]) async throws -> Data {
+        var request = request(path, method: "POST")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let (data, code) = try await send(request)
+        guard code == 200 else { throw Failure.refused(code) }
+        return data
+    }
+
+    /// Changes some of the server's API settings.
+    func updateAI(_ patch: [String: Any]) async throws -> UsageReport {
+        try JSONDecoder().decode(UsageReport.self, from: await post("ai/settings", patch))
+    }
+
+    /// Hands the key to the server, which keeps it. An empty one removes it. The phone stores nothing.
+    func setAPIKey(_ key: String) async throws -> UsageReport {
+        try JSONDecoder().decode(UsageReport.self, from: await post("ai/key", ["key": key]))
+    }
+
+    /// Requests the phone answered by itself, for the local/cloud figures.
+    func reportLocal(_ count: Int) async throws {
+        _ = try await post("ai/local", ["count": count])
+    }
+
     /// Returns the address of the session started on claude.ai.
     func startTask(_ text: String) async throws -> String {
         var request = request("task", method: "POST", timeout: 30)

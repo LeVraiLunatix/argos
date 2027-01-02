@@ -87,7 +87,17 @@ class SessionViewModel: ObservableObject {
     /// "Qu'est-ce que je note ?" was asked: the next sentence is the answer, for a short while.
     private var pending: (kind: PendingKind, asked: Date)?
     private enum PendingKind { case capture(Capture.Kind), task }
-    private var server: ArgosServer { ArgosServer(config: bridge.config) }
+    var server: ArgosServer { ArgosServer(config: bridge.config) }
+
+    // The paid model: what the server reports, and Live Vision. See SessionViewModel+AI.swift.
+    @Published var usage: UsageReport?
+    /// Why the last settings change or report failed, for the Intelligence screen.
+    @Published var usageError: String?
+    @Published var liveVision = false
+    @Published var liveCaption: String?
+    var liveTask: Task<Void, Never>?
+    /// The question waiting for its answer, in case the iPhone has to answer it instead.
+    var waitingQuestion: (text: String, hadPicture: Bool)?
 
     init(config: ClaudeConfig = ClaudeConfig.load()) {
         self.config = config
@@ -178,9 +188,19 @@ class SessionViewModel: ObservableObject {
 
     private func setupBridgeCallbacks() {
         // When Claude replies via the channel
-        bridge.onReply = { [weak self] text, audioUrl in
+        bridge.onReply = { [weak self] reply in
             Task { @MainActor [weak self] in
                 guard let self else { return }
+                if reply.live { return self.liveReply(reply) }
+                let question = self.waitingQuestion
+                self.waitingQuestion = nil
+                // The budget is spent or paid requests are off: the iPhone answers if it can.
+                if ["budget", "disabled", "offline"].contains(reply.blocked), let question, !question.hadPicture,
+                   let answer = await OnDevice.answer(question.text) {
+                    return self.say("Réponse de l'iPhone. \(answer)")
+                }
+                if reply.model != nil || reply.blocked != nil { Task { await self.refreshUsage() } }
+                let text = reply.text, audioUrl = reply.audioURL
 
                 self.transcript.append(TranscriptMessage(role: .assistant, text: text))
                 self.lastReplyAsked = text.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("?")
@@ -202,6 +222,10 @@ class SessionViewModel: ObservableObject {
                     self.observeSpeechCompletion()
                 }
             }
+        }
+
+        bridge.onBudget = { [weak self] level in
+            Task { @MainActor in await self?.budgetPassed(level) }
         }
 
         bridge.onStatus = { [weak self] status in
@@ -253,6 +277,7 @@ class SessionViewModel: ObservableObject {
     }
 
     func disconnect() {
+        stopLiveVision()
         isLive = false
         speechManager.shutdownMic()
         speechManager.stopSpeaking()
@@ -593,7 +618,9 @@ class SessionViewModel: ObservableObject {
         await handleUserSpeech(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    private func handleUserSpeech(_ text: String) async {
+    func handleUserSpeech(_ text: String, premium: Bool = false) async {
+        // "Stop" is heard even while an answer is on its way.
+        if pending == nil, Intent.parse(text) == .stop { return stopEverything() }
         guard !isProcessing else {
             print("[Session] Busy with the last request; dropped: \(FileLog.words(text))")
             return
@@ -621,7 +648,7 @@ class SessionViewModel: ObservableObject {
         if let asked = pending {
             pending = nil
             if Date().timeIntervalSince(asked.asked) < 30 {
-                if ["annule", "non", "rien", "laisse tomber"].contains(text.lowercased().trimmingCharacters(in: .punctuationCharacters)) {
+                if ["annule", "non", "rien", "laisse tomber", "stop"].contains(text.lowercased().trimmingCharacters(in: .punctuationCharacters)) {
                     say("D'accord.")
                 } else if case .capture(let kind) = asked.kind {
                     keep(kind, text: text, photo: nil)
@@ -632,7 +659,8 @@ class SessionViewModel: ObservableObject {
             }
         }
         // What the phone does itself: notes, music, trains, background tasks.
-        if let intent = Intent.parse(text) {
+        if !premium, let intent = Intent.parse(text) {
+            countLocal()
             await run(intent)
             return
         }
@@ -647,7 +675,7 @@ class SessionViewModel: ObservableObject {
         if wantsLook { lastLookAt = Date() }
 
         // Fast path: plain home commands go straight to Home Assistant.
-        if !wantsLook, !HomeAssistantClient.needsVision(text), !HomeAssistantClient.isPersonalQuestion(text),
+        if !premium, !wantsLook, !HomeAssistantClient.needsVision(text), !HomeAssistantClient.isPersonalQuestion(text),
            config.homeAssistantFirst, let haURL = config.homeAssistantBaseURL,
            !HomeAssistantClient.needsVision(text) {
             let token = HomeAssistantToken.load()
@@ -655,6 +683,7 @@ class SessionViewModel: ObservableObject {
                let result = await HomeAssistantClient(baseURL: haURL, token: token, language: config.languageCode).handle(text) {
                 transcript.append(TranscriptMessage(role: .assistant, text: result.speech))
                 bridge.logLocalExchange(heard: text, said: result.speech)
+                countLocal()
                 lastReplyAsked = result.speech.trimmingCharacters(in: .whitespacesAndNewlines).hasSuffix("?")
                 state = .speaking
                 speechManager.speak(result.speech)
@@ -664,27 +693,46 @@ class SessionViewModel: ObservableObject {
             }
         }
 
-        guard isConnected else {
-            say("Le serveur est injoignable. Les notes, la musique et les trains marchent toujours.")
-            return
+        // Offline: nothing leaves the phone.
+        if config.aiProfile == "offline" || !isConnected {
+            if wantsLook, let picture = await rayBanManager.captureFrame() {
+                showSentPhoto(picture, for: userMessage.id)
+                countLocal()
+                let read = await OnDevice.readText(picture)
+                return say(read.map { "Sans le serveur, je peux seulement lire : \($0.prefix(600))" }
+                           ?? "Sans le serveur, je ne peux pas décrire ce que je vois, et je ne lis aucun texte.")
+            }
+            if let answer = await OnDevice.answer(text) {
+                countLocal()
+                return say(answer)
+            }
+            return say(config.aiProfile == "offline"
+                ? "Mode hors ligne : le modèle de l'iPhone n'est pas disponible. Les commandes, notes et trains marchent."
+                : "Le serveur est injoignable. Les notes, la musique et les trains marchent toujours.")
         }
 
         // Camera runs only on demand: a double press, or words like "this"/"that".
-        let image = wantsLook ? await rayBanManager.captureFrame() : nil
+        var image = wantsLook ? await rayBanManager.captureFrame() : nil
+        // On the paid path a smaller picture is a cheaper one.
+        if let picture = image, usage?.usesAPI == true {
+            let maxSide = config.aiProfile == "economy" ? 1024 : config.aiProfile == "balanced" ? 1568 : 1920
+            image = VisionPrep.downscaled(picture, maxSide: maxSide)
+        }
         let source = "rayban"
         if let image { showSentPhoto(image, for: userMessage.id) }
+        waitingQuestion = (text, image != nil)
 
         if let imageData = image, imageData.count > 100_000 {
             // Large images: use HTTP multipart (avoids base64 bloat)
             do {
-                try await bridge.uploadImage(text: text, image: imageData, source: source)
+                try await bridge.uploadImage(text: text, image: imageData, source: source, premium: premium)
             } catch {
                 print("[Session] Upload error, falling back to WS: \(error)")
-                bridge.sendMessage(text: text, image: imageData, source: source)
+                bridge.sendMessage(text: text, image: imageData, source: source, premium: premium)
             }
         } else {
             // Small images or text-only: send via WebSocket
-            bridge.sendMessage(text: text, image: image, source: source)
+            bridge.sendMessage(text: text, image: image, source: source, premium: premium)
         }
         print("[Session] Sent to channel: \(FileLog.words(text)) with \(image != nil ? "image" : "no image")")
         // Reply comes back via onReply callback — don't set isProcessing = false here
@@ -693,7 +741,7 @@ class SessionViewModel: ObservableObject {
     // MARK: - Modules
 
     /// A reply made on the phone: shown in the journal and read aloud.
-    private func say(_ text: String) {
+    func say(_ text: String) {
         transcript.append(TranscriptMessage(role: .assistant, text: text))
         lastReplyAsked = text.hasSuffix("?")
         isProcessing = false
@@ -730,6 +778,8 @@ class SessionViewModel: ObservableObject {
             say(await trains.answer(from: from, toward: toward))
         case .play, .pause, .resume, .next, .previous, .like, .nowPlaying:
             say(await sona.perform(intent))
+        case .time, .date, .battery, .volume, .stop, .readText, .spending, .paidOff, .calculate, .profile, .open:
+            await runOnPhone(intent)
         }
     }
 
@@ -763,6 +813,7 @@ class SessionViewModel: ObservableObject {
 
     /// Once the server answers: send what was kept, and fetch Sona's address and the 3D model.
     func refreshFromServer() async {
+        await refreshUsage()
         let server = server
         await captures.send(to: server)
         if let settings = try? await server.settings() {
@@ -786,7 +837,7 @@ class SessionViewModel: ObservableObject {
         }
     }
 
-    private func observeSpeechCompletion() {
+    func observeSpeechCompletion() {
         speechManager.$isSpeaking
             .dropFirst()
             .filter { !$0 }

@@ -13,6 +13,10 @@
  *  - Voice + image combo (describe what I see)
  *  - File attachments
  *  - ElevenLabs TTS for voice responses
+ *
+ * With an Anthropic API key (ARGOS_ANTHROPIC_API_KEY), everyday questions are answered
+ * straight from the Messages API within a monthly budget (see ai/). Without one, and for
+ * anything starting with "Claude Code", they go to the session as described above.
  */
 
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
@@ -27,6 +31,10 @@ import { join, extname, basename } from 'path'
 import type { ServerWebSocket } from 'bun'
 import { createHash, timingSafeEqual } from 'crypto'
 import QRCode from 'qrcode'
+import { NANO, loadPricing, worstCase } from './ai/pricing'
+import { Ledger } from './ai/ledger'
+import { Assistant } from './ai/assistant'
+import { serverTools } from './ai/tools'
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const PORT = Number(process.env.VISIONCLAUDE_PORT ?? 18790)
@@ -78,6 +86,10 @@ const ELEVENLABS_URL = process.env.ARGOS_ELEVENLABS_URL ?? 'https://api.elevenla
 // The text reply waits for its audio, so a speech service that hangs must not hang the reply.
 const TTS_TIMEOUT_MS = Number(process.env.ARGOS_TTS_TIMEOUT_MS ?? 8000)
 const TTS_KEEP_MS = 3_600_000 // the phone plays a reply at once: an hour is plenty
+
+// A name of our own: ANTHROPIC_API_KEY would also make Claude Code bill the API.
+let API_KEY = process.env.ARGOS_ANTHROPIC_API_KEY ?? ''
+const API_URL = process.env.ARGOS_ANTHROPIC_URL ?? 'https://api.anthropic.com'
 
 // ── Local time helpers ───────────────────────────────────────────────────
 function localParts(d = new Date()) {
@@ -169,7 +181,8 @@ function unauthorized(): Response {
 
 // ── Types ───────────────────────────────────────────────────────────────────
 type WireOut =
-  | { type: 'reply'; id: string; text: string; audio_url?: string }
+  | { type: 'reply'; id: string; text: string; audio_url?: string; model?: string; usd?: number; blocked?: string; live?: boolean }
+  | { type: 'budget'; level: number; spentUSD: number; budgetUSD: number }
   | { type: 'status'; status: string }
   | { type: 'thinking'; text: string }
 
@@ -243,6 +256,132 @@ async function generateTTS(text: string): Promise<string | undefined> {
     log(`TTS error: ${e}`)
     return undefined
   }
+}
+
+/** Adds or replaces one setting in .env, readable by this user only. */
+function setEnv(name: string, value: string) {
+  mkdirSync(STATE_DIR, { recursive: true })
+  let lines: string[] = []
+  try { lines = readFileSync(ENV_FILE, 'utf8').split('\n').filter(l => l && !l.startsWith(`${name}=`)) } catch {}
+  writeFileSync(ENV_FILE, [...lines, `${name}=${value}`].join('\n') + '\n', { mode: 0o600 })
+}
+
+// ── Direct API answers, within a budget ─────────────────────────────────────
+const pricing = () => loadPricing(join(STATE_DIR, 'pricing.json'))
+let ledger: Ledger | null = null
+let assistant: Assistant | null = null
+try {
+  mkdirSync(STATE_DIR, { recursive: true })
+  ledger = new Ledger(join(STATE_DIR, 'usage.db'), pricing, LOCAL_TZ)
+  assistant = new Assistant({
+    apiKey: () => API_KEY, baseURL: API_URL, ledger, pricing, tools: serverTools(STATE_DIR, log), tz: LOCAL_TZ, log,
+  })
+} catch (e) {
+  // The session keeps working; only the paid path is off.
+  log(`budget ledger unavailable: ${e}`)
+}
+
+type Flags = { premium?: boolean; live?: boolean }
+type Incoming = { id: string; text: string; source: 'iphone' | 'rayban'; image?: Uint8Array; name?: string } & Flags
+
+/** Sends a question to the API or to the Claude Code session. */
+function receive(q: Incoming) {
+  const agent = q.text.match(/^\s*(?:claude code|(?:en )?mode agent)\b[\s,:.-]*/i)
+  const direct = !!API_KEY && !agent && ledger?.settings().engine === 'api'
+  if (direct || q.live) { void answerDirect(q); return }
+
+  let image: { path: string; name: string } | undefined
+  if (q.image) {
+    mkdirSync(INBOX_DIR, { recursive: true })
+    const ext = extname(q.name ?? '').toLowerCase() || '.jpg'
+    const path = join(INBOX_DIR, `${Date.now()}-${q.source}${ext}`)
+    writeFileSync(path, q.image)
+    image = { path, name: q.name ?? `${q.source}-frame.jpg` }
+    log(`📷 saved ${q.source} image: ${path} (${(q.image.length / 1024).toFixed(0)}KB)`)
+  }
+  if (API_KEY) ledger?.addEvent('agent')
+  deliver(q.id, agent ? q.text.slice(agent[0].length) : q.text, q.source, image)
+}
+
+/** The picture stays in memory: nothing is written to disk on this path. */
+async function answerDirect(q: Incoming) {
+  if (!assistant || !ledger) {
+    broadcast({ type: 'reply', id: q.id, text: 'Le suivi du budget est en panne : je n\'interroge pas Claude.', blocked: 'config' })
+    return
+  }
+  try {
+    const a = await assistant.ask({ text: q.text, image: q.image, premium: q.premium, live: q.live })
+    if (a.cancelled) return
+    const voice = !a.blocked && !q.live && ledger.settings().serverVoice
+    const audio = voice ? await generateTTS(a.text) : undefined
+    broadcast({ type: 'reply', id: q.id, text: a.text, audio_url: audio, model: a.model, usd: a.usd, blocked: a.blocked, live: q.live })
+    if (!q.live) {
+      if (q.text) pendingHeard = { id: q.id, ts: Date.now(), text: q.text, image: !!q.image }
+      recordReply(a.text)
+      logActivity({ ts: new Date().toISOString(), direction: 'out', source: a.model ?? 'argos', text: a.text.slice(0, 100) })
+    }
+    const level = ledger.takeNotice()
+    if (level) {
+      const { spentUSD, budgetUSD } = ledger.stats()
+      broadcast({ type: 'budget', level, spentUSD, budgetUSD })
+    }
+  } catch (e) {
+    log(`direct answer failed: ${e}`)
+    broadcast({ type: 'reply', id: q.id, text: 'Quelque chose s\'est mal passé sur le serveur.' })
+  }
+}
+
+/** What the app's dashboard shows. Every figure comes from recorded requests. */
+function usageReport() {
+  if (!ledger) return Response.json({ error: 'ledger unavailable' }, { status: 503 })
+  const settings = ledger.settings()
+  let table: ReturnType<typeof pricing> | null = null
+  try { table = pricing() } catch (e) { log(`${e}`) }
+  /** The most one typical request could cost, shown before it is allowed. */
+  const ceiling = (id: string, prompt: number, output: number) =>
+    table?.models[id] ? worstCase(table.models[id], prompt, output) / NANO : null
+  return Response.json({
+    configured: !!API_KEY,
+    settings,
+    pricing: table && {
+      version: table.version, source: table.source,
+      models: Object.entries(table.models).map(([id, m]) => ({
+        id, label: m.label, premium: m.premium, inputPerMTok: m.tiers[0].input / 1000, outputPerMTok: m.tiers[0].output / 1000,
+      })),
+    },
+    premiumRequestMaxUSD: ceiling(settings.premiumModel, 4000, 4096),
+    liveFrameMaxUSD: ceiling(settings.defaultModel, 2500, 1024),
+    stats: ledger.stats(),
+  }, { headers: { 'cache-control': 'no-store' } })
+}
+
+async function aiEndpoint(req: Request, path: string): Promise<Response> {
+  if (path === '/ai/usage' && req.method === 'GET') return usageReport()
+  if (req.method !== 'POST') return new Response('405', { status: 405 })
+  const body = await req.json().catch(() => null) as Record<string, unknown> | null
+  if (!body || !ledger) return Response.json({ error: 'bad request' }, { status: 400 })
+  if (path === '/ai/settings') {
+    try { ledger.update(body) } catch (e) { return Response.json({ error: e instanceof Error ? e.message : 'bad setting' }, { status: 400 }) }
+    return usageReport()
+  }
+  if (path === '/ai/key') {
+    // Written, never read back: no endpoint returns it. An empty key turns the API off.
+    const key = body.key
+    if (typeof key !== 'string' || !(key === '' || /^sk-ant-[A-Za-z0-9_-]{10,300}$/.test(key))) {
+      return Response.json({ error: 'that does not look like an Anthropic API key' }, { status: 400 })
+    }
+    setEnv('ARGOS_ANTHROPIC_API_KEY', key)
+    API_KEY = key
+    log(key ? 'API key saved' : 'API key removed')
+    return usageReport()
+  }
+  if (path === '/ai/local') {
+    const n = body.count
+    if (typeof n !== 'number' || !Number.isInteger(n) || n < 1 || n > 1000) return Response.json({ error: 'bad count' }, { status: 400 })
+    ledger.addEvent('local', n)
+    return Response.json({ ok: true })
+  }
+  return new Response('404', { status: 404 })
 }
 
 // ── Argos app endpoints ─────────────────────────────────────────────────────
@@ -589,6 +728,7 @@ Bun.serve({
         mode: 'channel',
         clients: clients.size,
         tts: !!ELEVENLABS_KEY,
+        api: !!API_KEY,
         auth: 'required',
       })
     }
@@ -653,6 +793,12 @@ Bun.serve({
       return unauthorized()
     }
 
+    // ── Argos app: budget, usage, API key ───────────────────────────────
+    if (url.pathname.startsWith('/ai/')) {
+      if (!checkAuth(req)) return unauthorized()
+      return aiEndpoint(req, url.pathname)
+    }
+
     // ── Argos app: settings, 3D model, captures, background tasks ──────
     if (['/app-config', '/model', '/capture', '/task'].includes(url.pathname)) {
       if (!checkAuth(req)) return unauthorized()
@@ -674,18 +820,12 @@ Bun.serve({
         const text = String(form.get('text') ?? '')
         const source = asSource(form.get('source'))
         const f = form.get('image') ?? form.get('file')
+        const file = f instanceof File && f.size > 0 ? f : null
 
-        let image: { path: string; name: string } | undefined
-        if (f instanceof File && f.size > 0) {
-          mkdirSync(INBOX_DIR, { recursive: true })
-          const ext = extname(f.name).toLowerCase() || '.jpg'
-          const path = join(INBOX_DIR, `${Date.now()}-${source}${ext}`)
-          writeFileSync(path, Buffer.from(await f.arrayBuffer()))
-          image = { path, name: f.name }
-          log(`📷 saved ${source} image: ${path} (${(f.size / 1024).toFixed(0)}KB)`)
-        }
-
-        deliver(id, text, source, image)
+        receive({
+          id, text, source, premium: form.get('premium') === 'true', live: form.get('live') === 'true',
+          ...(file ? { image: new Uint8Array(await file.arrayBuffer()), name: file.name } : {}),
+        })
         return new Response(null, { status: 204 })
       })()
     }
@@ -698,7 +838,7 @@ Bun.serve({
         const id = body.id ?? nextId()
         const source = asSource(body.source)
         const text = body.text ?? ''
-        deliver(id, text, source)
+        receive({ id, text, source })
         logActivity({ ts: new Date().toISOString(), direction: 'in', source, text: text.slice(0, 100) })
         return Response.json({ ok: true, id, delivered_to: clients.size, clients: clients.size })
       })()
@@ -743,16 +883,7 @@ Bun.serve({
         if (typeof body.key !== 'string' || !/^[A-Za-z0-9_-]{1,200}$/.test(body.key)) {
           return Response.json({ error: 'missing or malformed key' }, { status: 400 })
         }
-        mkdirSync(STATE_DIR, { recursive: true })
-        // Read existing .env, update or add ELEVENLABS_API_KEY
-        let envContent = ''
-        try { envContent = readFileSync(ENV_FILE, 'utf8') } catch {}
-        if (envContent.includes('ELEVENLABS_API_KEY=')) {
-          envContent = envContent.replace(/ELEVENLABS_API_KEY=.*/, `ELEVENLABS_API_KEY=${body.key}`)
-        } else {
-          envContent += `\nELEVENLABS_API_KEY=${body.key}`
-        }
-        writeFileSync(ENV_FILE, envContent.trim() + '\n', { mode: 0o600 })
+        setEnv('ELEVENLABS_API_KEY', body.key)
         // Update in-memory key immediately — no restart needed
         ELEVENLABS_KEY = body.key
         process.env.ELEVENLABS_API_KEY = body.key
@@ -795,23 +926,17 @@ Bun.serve({
           text?: string
           source?: string
           image?: string  // base64
+          type?: string
+          premium?: boolean
+          live?: boolean
         }
+        if (msg.type === 'cancel') { assistant?.cancel(); return }
         const id = msg.id ?? nextId()
         const source = asSource(msg.source)
 
-        // If image is included as base64, save to disk
-        let image: { path: string; name: string } | undefined
-        if (msg.image) {
-          mkdirSync(INBOX_DIR, { recursive: true })
-          const buf = Buffer.from(msg.image, 'base64')
-          const path = join(INBOX_DIR, `${Date.now()}-${source}.jpg`)
-          writeFileSync(path, buf)
-          image = { path, name: `${source}-frame.jpg` }
-          log(`📷 saved ${source} frame via WS (${(buf.length / 1024).toFixed(0)}KB)`)
-        }
-
+        const image = msg.image ? new Uint8Array(Buffer.from(msg.image, 'base64')) : undefined
         if (msg.text?.trim() || image) {
-          deliver(id, msg.text?.trim() ?? '', source, image)
+          receive({ id, text: msg.text?.trim() ?? '', source, image, premium: msg.premium === true, live: msg.live === true })
         }
       } catch (e) {
         log(`WS parse error: ${e}`)

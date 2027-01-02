@@ -20,6 +20,7 @@
       "Read(~/.claude/channels/visionclaude/.env)",
       "Read(~/.claude/channels/visionclaude/.channel-token)",
       "Read(~/.claude/channels/visionclaude/routine.json)",
+      "Read(~/.claude/channels/visionclaude/mcp-tools.json)",
       "Read(~/.claude/.credentials.json)"
     ]
   }

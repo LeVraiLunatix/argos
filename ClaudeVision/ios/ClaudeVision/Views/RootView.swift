@@ -34,6 +34,10 @@ struct RootView: View {
             }
         }
         .tint(Theme.blue)
+        // Live Vision is always announced, on every screen, with its way out.
+        .safeAreaInset(edge: .top) {
+            if session.liveVision { LiveVisionBanner(session: session) }
+        }
         .scrollDismissesKeyboard(.immediately)
         .onAppear { KeyboardDismisser.shared.install() }
         .fullScreenCover(isPresented: $asking) {
