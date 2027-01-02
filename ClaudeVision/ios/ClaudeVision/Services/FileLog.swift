@@ -11,7 +11,7 @@ enum FileLog {
     }()
 
     /// What was heard or answered. The log is visible in the Files app, so only the length
-    /// is written unless the owner turns on "Log what is said" in Settings.
+    /// is written unless the owner turns on « Consigner ce qui est dit » in Settings.
     static func words(_ text: some StringProtocol) -> String {
         UserDefaults.standard.bool(forKey: "logSpeech") ? "\"\(text)\"" : "‹\(text.count) chars›"
     }
@@ -19,6 +19,15 @@ enum FileLog {
     /// Network errors quote the failing URL, and some URLs carry the channel token.
     static func redact(_ line: String) -> String {
         line.replacingOccurrences(of: #"token=[^&\s"'),}]+"#, with: "token=‹hidden›", options: .regularExpression)
+    }
+
+    /// The current log and the one before it.
+    static func erase() {
+        queue.async {
+            for file in [url, url.deletingLastPathComponent().appendingPathComponent("visionclaude.old.log")] {
+                try? FileManager.default.removeItem(at: file)
+            }
+        }
     }
 
     static func write(_ line: String) {

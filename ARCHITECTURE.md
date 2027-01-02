@@ -21,7 +21,7 @@ Ray-Ban Meta ──Bluetooth──▶ app iPhone ──Tailscale (WireGuard)─�
 3. Le reste passe par Home Assistant si configuré, sinon par le serveur : WebSocket `/ws`, ou `POST /upload` pour une image de plus de 100 Ko. Une image est jointe si la phrase désigne quelque chose ou après un double appui.
 4. `channel/server.ts` pousse le message dans la session Claude Code par une notification « channel » MCP.
 5. Claude répond avec l'outil `reply` ; le serveur ajoute l'audio ElevenLabs s'il a une clé, et diffuse aux téléphones connectés.
-6. L'app lit la réponse : audio du serveur, voix Home Assistant, ElevenLabs ou voix iOS.
+6. L'app lit la réponse : audio du serveur (ElevenLabs), voix Home Assistant ou voix iOS.
 
 ### L'app iPhone (`ClaudeVision/ios`)
 
@@ -29,7 +29,6 @@ Ray-Ban Meta ──Bluetooth──▶ app iPhone ──Tailscale (WireGuard)─�
 |---|---|
 | `ViewModels/SessionViewModel.swift` | orchestrateur de tout l'état |
 | `Services/RayBanManager.swift` | SDK Meta DAT 1.1.0 : enregistrement, session, caméra à la demande, boutons |
-| `Services/CameraManager.swift` | caméra de l'iPhone, lecture de codes |
 | `Services/SpeechManager.swift`, `AudioSessionManager.swift` | reconnaissance, synthèse, routage audio |
 | `Services/ClaudeBridge.swift` | WebSocket, reconnexion, adresse maison ou extérieure |
 | `Services/ArgosServer.swift`, `CaptureStore.swift` | réglages du serveur, notes et photos gardées même hors ligne |
@@ -37,7 +36,7 @@ Ray-Ban Meta ──Bluetooth──▶ app iPhone ──Tailscale (WireGuard)─�
 | `Models/Intent.swift`, `WakeWord.swift` | commandes et mot d'activation en français |
 | `Views/` | quatre onglets (Accueil, Journal, Modules, Réglages) et l'écran assistant |
 
-Secrets dans le trousseau : jeton du serveur, clé ElevenLabs, jeton Home Assistant, session Sona, clé PRIM.
+Secrets dans le trousseau : jeton du serveur, jeton Home Assistant, session Sona, clé PRIM.
 
 ### Le serveur (`vps/`, `ClaudeVision/channel`)
 
@@ -80,7 +79,6 @@ Faiblesses :
 | Un seul jeton, partagé et non révocable ; pas de limite de débit | à faire |
 | HTTP et WS en clair dans le tunnel WireGuard | à faire (`tailscale serve`) |
 | Pas d'interruption de la réponse par la voix | à faire |
-| Écran Réglages d'un autre style ; sections modes, caméra et ElevenLabs jamais affichées | à faire |
 | Réponse vocale : le texte attend l'audio complet | à faire (flux) |
 
 ## 2. La cible : Argos et Argos Cloud

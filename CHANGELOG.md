@@ -4,14 +4,15 @@
 
 ### Ajouté
 - `vps/audit.sh` : inventaire du serveur, en lecture seule.
-- Réglage « Consigner ce qui est dit ».
+- Réglage « Consigner ce qui est dit » ; partage et effacement du journal depuis les Réglages.
 - Test de bout en bout du serveur.
 - `ROADMAP.md`, `CAPABILITIES.md`, `THIRD_PARTY_NOTICES.md`, `TESTING.md`.
 
 ### Modifié
 - `ARCHITECTURE.md` réécrit : l'existant réel, puis la cible avec Argos Cloud.
 - La reconnexion au serveur n'abandonne plus après 8 essais ; attente de 30 s au plus.
-- La clé ElevenLabs passe au trousseau (migration automatique).
+- Écran Réglages refait dans le style des autres écrans, en français.
+- Le code que rien n'atteignait est retiré (branche `menage/code-mort`) : modes de vision, caméra de l'iPhone, moteur ElevenLabs du téléphone, mode passerelle.
 
 ### Corrigé
 - Une réponse ne reste plus bloquée si ElevenLabs ne répond pas.

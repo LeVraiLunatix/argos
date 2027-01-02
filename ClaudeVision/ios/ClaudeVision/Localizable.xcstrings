@@ -26,102 +26,6 @@
     "18790": {
       "shouldTranslate": false
     },
-    "A real photo from the glasses, sharper; takes a bit longer": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Foto real de los lentes, más nítida; tarda un poco más"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une vraie photo prise par les lunettes, plus nette ; un peu plus lent"
-          }
-        }
-      }
-    },
-    "A soft pulse in the glasses until Claude answers": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un pulso suave en los lentes hasta que Claude contesta"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Un battement discret dans les lunettes jusqu'à la réponse"
-          }
-        }
-      }
-    },
-    "Access Token": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token de acceso"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeton d'accès"
-          }
-        }
-      }
-    },
-    "Add address and token": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agrega la dirección y el token"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ajoute l'adresse et le jeton"
-          }
-        }
-      }
-    },
-    "Address": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dirección"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse"
-          }
-        }
-      }
-    },
-    "Always": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Siempre"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toujours"
-          }
-        }
-      }
-    },
     "Audio input not ready — try again": {
       "localizations": {
         "es": {
@@ -171,22 +75,6 @@
         }
       }
     },
-    "Away Host": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Host fuera de casa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hôte extérieur"
-          }
-        }
-      }
-    },
     "Button only": {
       "localizations": {
         "es": {
@@ -199,22 +87,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bouton seulement"
-          }
-        }
-      }
-    },
-    "Camera": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámara"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Caméra"
           }
         }
       }
@@ -235,88 +107,8 @@
         }
       }
     },
-    "Can't reach it": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No responde"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Injoignable"
-          }
-        }
-      }
-    },
-    "Channel Token": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token del canal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeton"
-          }
-        }
-      }
-    },
     "Claude": {
       "shouldTranslate": false
-    },
-    "Claude never takes pictures, not even on a double press.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Claude nunca toma fotos, ni aunque presiones dos veces."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune photo, même avec un double appui."
-          }
-        }
-      }
-    },
-    "Connect": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Se connecter"
-          }
-        }
-      }
-    },
-    "Connect Glasses via Meta AI": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conectar lentes con Meta AI"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connecter les lunettes avec Meta AI"
-          }
-        }
-      }
     },
     "Connected": {
       "localizations": {
@@ -451,13 +243,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Escribe el nombre Tailscale de tu servidor en Configuración → Host, o abre el enlace de configuración del servidor."
+            "value": "Escribe el nombre Tailscale de tu servidor en Réglages → Adresse, o abre el enlace de configuración del servidor."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Indique le nom Tailscale de ton serveur dans Réglages → Hôte, ou ouvre le lien de configuration du serveur."
+            "value": "Indique le nom Tailscale de ton serveur dans Réglages → Adresse, ou ouvre le lien de configuration du serveur."
           }
         }
       }
@@ -478,38 +270,6 @@
         }
       }
     },
-    "Every question gets a photo. Faster; uses more battery and the glasses' light stays on.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada pregunta lleva foto. Contesta más rápido, pero gasta más batería y la luz de los lentes queda prendida."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une photo à chaque question. Plus rapide, mais consomme plus et la lumière des lunettes reste allumée."
-          }
-        }
-      }
-    },
-    "Failed": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Falló"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Échec"
-          }
-        }
-      }
-    },
     "Follow the in-app pairing flow to connect your glasses via Bluetooth": {
       "localizations": {
         "es": {
@@ -522,38 +282,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suis l'appairage dans l'app pour connecter les lunettes en Bluetooth"
-          }
-        }
-      }
-    },
-    "Gateway Connection": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Conexión al gateway"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Serveur"
-          }
-        }
-      }
-    },
-    "Gateway is reachable": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "El gateway responde"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le serveur répond"
           }
         }
       }
@@ -622,22 +350,6 @@
         }
       }
     },
-    "High-quality photos": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fotos en alta calidad"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photos haute qualité"
-          }
-        }
-      }
-    },
     "home": {
       "comment": "Connection route: the home host (local network)",
       "localizations": {
@@ -665,16 +377,6 @@
         }
       }
     },
-    "Host": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hôte"
-          }
-        }
-      }
-    },
     "In the Meta AI app, go to:\nSettings → App Info, then tap the app version number 5 times": {
       "localizations": {
         "es": {
@@ -687,42 +389,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans Meta AI, va dans :\nRéglages → Infos sur l'app, puis touche 5 fois le numéro de version"
-          }
-        }
-      }
-    },
-    "iPhone": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone"
-          }
-        }
-      }
-    },
-    "iPhone / ElevenLabs": {
-      "localizations": {
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iPhone / ElevenLabs"
-          }
-        }
-      }
-    },
-    "Listen": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escuchar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Écoute"
           }
         }
       }
@@ -742,41 +408,6 @@
           }
         }
       }
-    },
-    "long-lived token": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "token de larga duración"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "jeton longue durée"
-          }
-        }
-      }
-    },
-    "Looks when you ask (“what's this?”, “look”) or double-press, then turns off.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mira cuando lo pides («¿qué es esto?», «mira») o presionas dos veces, y luego se apaga."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Regarde quand tu le demandes (« c'est quoi ? », « regarde ») ou avec un double appui, puis s'éteint."
-          }
-        }
-      }
-    },
-    "your-server.tailnet.ts.net": {
-      "shouldTranslate": false
     },
     "Make sure glasses are fully updated (Meta AI app will prompt if needed)": {
       "localizations": {
@@ -806,22 +437,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'app Meta AI installée sur cet iPhone"
-          }
-        }
-      }
-    },
-    "Meta Ray-Ban Glasses": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lentes Meta Ray-Ban"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lunettes Meta Ray-Ban"
           }
         }
       }
@@ -938,22 +553,6 @@
         }
       }
     },
-    "Normal": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Normal"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Normale"
-          }
-        }
-      }
-    },
     "Not Connected": {
       "localizations": {
         "es": {
@@ -970,38 +569,6 @@
         }
       }
     },
-    "Not Registered": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin registrar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Non autorisé"
-          }
-        }
-      }
-    },
-    "Off": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apagada"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jamais"
-          }
-        }
-      }
-    },
     "Open the Meta AI app on your iPhone": {
       "localizations": {
         "es": {
@@ -1014,70 +581,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvre l'app Meta AI sur ton iPhone"
-          }
-        }
-      }
-    },
-    "Optional: another address": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Opcional: otra dirección"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Facultatif : autre adresse"
-          }
-        }
-      }
-    },
-    "Paired": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vinculados"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appairées"
-          }
-        }
-      }
-    },
-    "paste token": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pega el token"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "coller le jeton"
-          }
-        }
-      }
-    },
-    "Pause Threshold": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausa antes de enviar"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Silence avant envoi"
           }
         }
       }
@@ -1156,38 +659,6 @@
         }
       }
     },
-    "Registered": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registrado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autorisé"
-          }
-        }
-      }
-    },
-    "Registration": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registro"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Autorisation Meta"
-          }
-        }
-      }
-    },
     "Registration failed: %@": {
       "localizations": {
         "es": {
@@ -1236,22 +707,6 @@
         }
       }
     },
-    "Say “Oye Claude”. For a more natural voice, download an enhanced Spanish voice in Settings → Accessibility → Spoken Content → Voices → Spanish.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di «Oye Claude». Para una voz más natural, descarga una voz mejorada en español en Configuración → Accesibilidad → Contenido hablado (o Contenido leído) → Voces → Español."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dis « Oye Claude ». Pour une voix plus naturelle, télécharge une voix espagnole améliorée dans Réglages → Accessibilité → Contenu énoncé → Voix → Espagnol."
-          }
-        }
-      }
-    },
     "Server error (%lld): %@": {
       "localizations": {
         "es": {
@@ -1264,41 +719,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Erreur du serveur (%lld) : %@"
-          }
-        }
-      }
-    },
-    "server.tailnet.ts.net:8123": {
-      "shouldTranslate": false
-    },
-    "Settings": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Configuración"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réglages"
-          }
-        }
-      }
-    },
-    "Setup Instructions": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instrucciones de configuración"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mode d'emploi"
           }
         }
       }
@@ -1319,22 +739,6 @@
         }
       }
     },
-    "Sound while thinking": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sonido mientras piensa"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Son pendant la réflexion"
-          }
-        }
-      }
-    },
     "Speaking": {
       "localizations": {
         "es": {
@@ -1347,38 +751,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je réponds"
-          }
-        }
-      }
-    },
-    "Speaking Speed": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Velocidad de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vitesse de la voix"
-          }
-        }
-      }
-    },
-    "Speech Language": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Idioma de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langue parlée"
           }
         }
       }
@@ -1431,54 +803,6 @@
         }
       }
     },
-    "Tap Connect to establish a session": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca Conectar para iniciar una sesión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Touche Se connecter pour ouvrir la session"
-          }
-        }
-      }
-    },
-    "Test Connection": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar conexión"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tester la connexion"
-          }
-        }
-      }
-    },
-    "Test Home Assistant": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar Home Assistant"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tester Home Assistant"
-          }
-        }
-      }
-    },
     "The first time, Meta AI asks for camera permission — tap Allow. Wear the glasses with the arms unfolded": {
       "localizations": {
         "es": {
@@ -1511,22 +835,6 @@
         }
       }
     },
-    "Token rejected": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token rechazado"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeton refusé"
-          }
-        }
-      }
-    },
     "Troubleshooting": {
       "localizations": {
         "es": {
@@ -1539,38 +847,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "En cas de problème"
-          }
-        }
-      }
-    },
-    "Try Home Assistant first": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Probar primero con Home Assistant"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Essayer Home Assistant d'abord"
-          }
-        }
-      }
-    },
-    "TTS Provider": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Proveedor de voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voix fournie par"
           }
         }
       }
@@ -1607,38 +883,6 @@
         }
       }
     },
-    "Voice": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voz"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voix"
-          }
-        }
-      }
-    },
-    "Voice & Speech": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voz y habla"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voix"
-          }
-        }
-      }
-    },
     "Waiting for wake word": {
       "localizations": {
         "es": {
@@ -1651,22 +895,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "J'attends « Dis Argos »"
-          }
-        }
-      }
-    },
-    "Wake Word": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Palabra de activación"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mot d'activation"
           }
         }
       }
@@ -1692,13 +920,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "“%@” es este iPhone, no tu servidor. Escribe el nombre Tailscale de tu servidor en Configuración → Host."
+            "value": "“%@” es este iPhone, no tu servidor. Escribe el nombre Tailscale de tu servidor en Réglages → Adresse."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "« %@ » désigne cet iPhone, pas ton serveur. Indique le nom Tailscale du serveur dans Réglages → Hôte."
+            "value": "« %@ » désigne cet iPhone, pas ton serveur. Indique le nom Tailscale du serveur dans Réglages → Adresse."
           }
         }
       }
@@ -1708,13 +936,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aprueba Argos en la app Meta AI (Configuración → Conectar lentes con Meta AI)."
+            "value": "Aprueba Argos en la app Meta AI (Réglages → Autoriser dans Meta AI)."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autorise Argos dans l'app Meta AI (Réglages → Connecter les lunettes)."
+            "value": "Autorise Argos dans l'app Meta AI (Réglages → Autoriser dans Meta AI)."
           }
         }
       }
@@ -1772,13 +1000,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Toca «Conectar lentes con Meta AI» y aprueba Argos en la app Meta AI"
+            "value": "En Réglages, toca «Autoriser dans Meta AI» y aprueba Argos en la app Meta AI"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Touche « Connecter les lunettes avec Meta AI » et autorise Argos dans Meta AI"
+            "value": "Dans Réglages, touche « Autoriser dans Meta AI », puis autorise Argos dans Meta AI"
           }
         }
       }
@@ -1789,38 +1017,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'app ne s'ouvre plus après une semaine : avec un compte Apple gratuit, la signature dure 7 jours. Actualise Argos dans AltStore"
-          }
-        }
-      }
-    },
-    "Log what is said": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Registrar lo que se dice"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Consigner ce qui est dit"
-          }
-        }
-      }
-    },
-    "For troubleshooting: writes what you and Argos say to the log in Files": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para solucionar problemas: escribe lo que dicen tú y Argos en el registro (app Archivos)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour le dépannage : écrit ce que toi et Argos dites dans le journal (app Fichiers)"
           }
         }
       }

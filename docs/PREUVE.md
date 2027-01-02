@@ -1,8 +1,6 @@
 # Preuve technique : lunettes, iPhone, serveur
 
 But : vérifier le projet presque tel quel avant de dessiner quoi que ce soit.
-L'interface est encore celle d'origine (en anglais sur un iPhone en français).
-
 ## 1. Côté Meta (bloquant, une seule fois)
 
 Depuis le 9 décembre 2026, le mode développeur exige un compte vérifié.
@@ -31,8 +29,8 @@ Télécharge l'artefact `Argos-ipa` (un zip) et décompresse-le dans l'app Fichi
 
 AltStore renomme l'app en `com.lvnatixx.argos.<TeamID>`. Meta ne dit pas si cela gêne.
 
-1. Ouvre Argos, puis **Settings → Connect Glasses via Meta AI**, et valide dans Meta AI.
-2. Reviens dans Argos, choisis **Meta Ray-Ban** comme caméra.
+1. Ouvre Argos, puis **Réglages → Autoriser dans Meta AI**, et valide dans Meta AI.
+2. Reviens dans Argos : la carte **Lunettes** doit indiquer « Autorisées ».
 
 **Si ça échoue, arrête-toi là** et envoie-moi le journal : app Fichiers → Sur mon iPhone → Argos → `visionclaude.log`, plus une capture de l'erreur.
 
@@ -68,9 +66,10 @@ sudo bash ~/argos-setup/vps/link.sh
 
 ## 6. À vérifier sur l'iPhone
 
-Dans **Settings → Voice & Speech → Language**, choisis **Français**. « Dis Argos » n'existe pas encore : utilise le bouton des lunettes.
+Dans **Réglages → Voix → Langue parlée**, choisis **Français**.
 
 - [ ] Pastille verte (serveur joint), en Wi-Fi puis en 4G/5G.
+- [ ] « Dis Argos », puis une question : la réponse arrive dans les lunettes.
 - [ ] Un appui sur le bouton, une question : la réponse arrive dans les lunettes, en français.
 - [ ] Deux appuis : la réponse décrit ce que tu regardes.
 - [ ] Pareil, iPhone verrouillé dans la poche.

@@ -46,7 +46,7 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 
 ## Phase 6 — Interface et finitions
 
-- [ ] Refonte des Réglages dans le style de l'app, retrait des écrans jamais affichés (avec ton accord)
+- [x] Refonte des Réglages dans le style de l'app, retrait du code jamais atteint
 - [ ] Accueil, Assistant, Direct, Galerie ; verre liquide ; accessibilité
 - [ ] Diagnostics et mode développeur
 - [ ] Traduction, concentration, briefing, musique, navigation, profils
@@ -59,4 +59,4 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 
 1. Programme Apple payant (APNs, plus de re-signature par PC) ?
 2. Quels fournisseurs d'IA, avec quelles clés ?
-3. Retrait du code hérité (`ClaudeVision/server`, `always-on`, `setup.sh`) ?
+3. Retrait du code hérité hors de l'app (`ClaudeVision/server`, `always-on`, `setup.sh`) ?
