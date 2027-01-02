@@ -17,6 +17,7 @@ struct SettingsView: View {
     @State private var haToken: String = HomeAssistantToken.load()
     @State private var haTestResult: String?
     @State private var haVoices: [(id: String, name: String)] = []
+    @AppStorage("logSpeech") private var logSpeech = false
 
     private let accentColor = Theme.blue
 
@@ -480,6 +481,18 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Sound while thinking")
                         Text("A soft pulse in the glasses until Claude answers")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
+            Toggle(isOn: $logSpeech) {
+                HStack(spacing: 14) {
+                    settingIcon("doc.text", color: .red)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Log what is said")
+                        Text("For troubleshooting: writes what you and Argos say to the log in Files")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

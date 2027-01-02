@@ -32,7 +32,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
     @Published var activeRoute: String = "home"
     private var conversationId: String?
     private var reconnectAttempts = 0
-    private let maxReconnectAttempts = 8
+    private static let longestReconnectDelay = 30.0
     private var isManualDisconnect = false
     private var reconnectPending = false
     private let pathMonitor = NWPathMonitor()
@@ -235,7 +235,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
                 } else {
                     fullAudioUrl = nil
                 }
-                print("[Bridge] Reply: \(replyText.prefix(80))...")
+                print("[Bridge] Reply: \(FileLog.words(replyText.prefix(80)))")
                 self.onReply?(replyText, fullAudioUrl)
 
             case "thinking":
@@ -277,7 +277,7 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
             }
         }
 
-        print("[Bridge] Sent: \"\(text.prefix(60))\" source=\(source) image=\(image != nil)")
+        print("[Bridge] Sent: \(FileLog.words(text.prefix(60))) source=\(source) image=\(image != nil)")
     }
 
     /// Upload image via HTTP multipart (for large images, avoids base64 bloat over WS)
@@ -365,12 +365,11 @@ class ClaudeBridge: NSObject, ObservableObject, URLSessionWebSocketDelegate {
 
     private func attemptReconnect() {
         guard !reconnectPending else { return }  // receive failure and close both report the same drop
-        guard !isManualDisconnect, reconnectAttempts < maxReconnectAttempts else {
-            print("[Bridge] Giving up reconnection after \(reconnectAttempts) attempts")
-            return
-        }
+        guard !isManualDisconnect else { return }
+        // A server restarting or a long tunnel must not leave the app disconnected for good:
+        // keep trying, less and less often.
         reconnectAttempts += 1
-        let delay = min(Double(reconnectAttempts) * 2.0, 10.0)
+        let delay = min(Double(reconnectAttempts) * 2.0, Self.longestReconnectDelay)
         print("[Bridge] Reconnecting in \(delay)s (attempt \(reconnectAttempts))")
         reconnectPending = true
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in

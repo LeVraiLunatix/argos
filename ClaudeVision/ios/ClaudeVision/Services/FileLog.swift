@@ -10,6 +10,17 @@ enum FileLog {
         let f = DateFormatter(); f.dateFormat = "HH:mm:ss.SSS"; return f
     }()
 
+    /// What was heard or answered. The log is visible in the Files app, so only the length
+    /// is written unless the owner turns on "Log what is said" in Settings.
+    static func words(_ text: some StringProtocol) -> String {
+        UserDefaults.standard.bool(forKey: "logSpeech") ? "\"\(text)\"" : "‹\(text.count) chars›"
+    }
+
+    /// Network errors quote the failing URL, and some URLs carry the channel token.
+    static func redact(_ line: String) -> String {
+        line.replacingOccurrences(of: #"token=[^&\s"'),}]+"#, with: "token=‹hidden›", options: .regularExpression)
+    }
+
     static func write(_ line: String) {
         let text = "\(stamp.string(from: Date())) \(line)\n"
         queue.async {
@@ -33,7 +44,7 @@ enum FileLog {
 
 /// Shadows Swift.print for this module: console + log file.
 func print(_ items: Any..., separator: String = " ", terminator: String = "\n") {
-    let line = items.map { "\($0)" }.joined(separator: separator)
+    let line = FileLog.redact(items.map { "\($0)" }.joined(separator: separator))
     Swift.print(line, terminator: terminator)
     FileLog.write(line)
 }

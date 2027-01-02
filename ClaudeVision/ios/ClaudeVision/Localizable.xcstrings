@@ -2376,6 +2376,38 @@
           }
         }
       }
+    },
+    "Log what is said": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrar lo que se dice"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consigner ce qui est dit"
+          }
+        }
+      }
+    },
+    "For troubleshooting: writes what you and Argos say to the log in Files": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para solucionar problemas: escribe lo que dicen tú y Argos en el registro (app Archivos)"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour le dépannage : écrit ce que toi et Argos dites dans le journal (app Fichiers)"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

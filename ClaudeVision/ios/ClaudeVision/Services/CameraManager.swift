@@ -35,6 +35,8 @@ class CameraManager: NSObject, ObservableObject, FrameSource {
     private var frameInterval: TimeInterval = 1.0
     private var jpegQuality: CGFloat = 0.5
     private var isConfigured = false
+    /// Costly to build, safe to reuse from any queue.
+    private let imageContext = CIContext()
 
     // QR/Barcode debounce
     private var lastCodeValue: String?
@@ -172,8 +174,7 @@ extension CameraManager: AVCaptureVideoDataOutputSampleBufferDelegate {
         guard let imageBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         let ciImage = CIImage(cvPixelBuffer: imageBuffer)
-        let context = CIContext()
-        guard let cgImage = context.createCGImage(ciImage, from: ciImage.extent) else { return }
+        guard let cgImage = imageContext.createCGImage(ciImage, from: ciImage.extent) else { return }
 
         let uiImage = UIImage(cgImage: cgImage)
         guard let jpegData = uiImage.jpegData(compressionQuality: jpegQuality) else { return }
@@ -211,7 +212,7 @@ extension CameraManager: AVCaptureMetadataOutputObjectsDelegate {
             timestamp: now
         )
 
-        print("[Camera] Detected \(codeType): \(stringValue.prefix(100))")
+        print("[Camera] Detected \(codeType): \(FileLog.words(stringValue.prefix(100)))")
 
         DispatchQueue.main.async { [weak self] in
             self?.lastDetectedCode = detected

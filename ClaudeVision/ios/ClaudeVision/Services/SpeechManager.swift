@@ -275,7 +275,7 @@ class SpeechManager: NSObject, ObservableObject {
                 if let result {
                     let heard = result.bestTranscription.formattedString
                     if self.transcribedText.isEmpty && !heard.isEmpty {
-                        print("[Speech] Hearing: \"\(heard.prefix(40))\"")
+                        print("[Speech] Hearing: \(FileLog.words(heard.prefix(40)))")
                     }
                     self.transcribedText = [self.carried, heard].filter { !$0.isEmpty }.joined(separator: " ")
                     if !heard.isEmpty { self.resetSilenceTimer() }

@@ -81,3 +81,15 @@ perso.gatewayHost = "other.ts.net"
 precondition(perso.apply(perso: mine, after: "a") == nil && perso.gatewayHost == "other.ts.net")
 precondition(perso.apply(perso: Data("{}".utf8), after: nil) == nil && perso.gatewayHost == "other.ts.net")
 print("Personal settings: OK")
+
+// The log is visible in the Files app: no token in it, and no words unless asked.
+check(FileLog.redact("GET http://box:18790/files/a.mp3?token=abc123&x=1 failed") ==
+      "GET http://box:18790/files/a.mp3?token=‹hidden›&x=1 failed", "token hidden in a URL")
+check(FileLog.redact("claudevision://setup?host=box&token=abc123") == "claudevision://setup?host=box&token=‹hidden›", "token at the end")
+check(FileLog.redact("no secret here") == "no secret here", "ordinary line untouched")
+UserDefaults.standard.removeObject(forKey: "logSpeech")
+check(FileLog.words("bonjour") == "‹7 chars›", "words not written by default")
+UserDefaults.standard.set(true, forKey: "logSpeech")
+check(FileLog.words("bonjour") == "\"bonjour\"", "words written when asked")
+UserDefaults.standard.removeObject(forKey: "logSpeech")
+print("Log privacy: OK")

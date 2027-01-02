@@ -677,7 +677,7 @@ class SessionViewModel: ObservableObject {
                     self.armed = false
                     await self.handleUserSpeech(send)
                 } else {
-                    print("[Session] Heard, not sent (no wake word): \"\(text.prefix(60))\"")
+                    print("[Session] Heard, not sent (no wake word): \(FileLog.words(text.prefix(60)))")
                     self.startListening()
                 }
             }
@@ -721,7 +721,7 @@ class SessionViewModel: ObservableObject {
 
     private func handleUserSpeech(_ text: String) async {
         guard !isProcessing else {
-            print("[Session] Busy with the last request; dropped: \"\(text)\"")
+            print("[Session] Busy with the last request; dropped: \(FileLog.words(text))")
             return
         }
         isProcessing = true
@@ -826,7 +826,7 @@ class SessionViewModel: ObservableObject {
                 // Small images or text-only: send via WebSocket
                 bridge.sendMessage(text: fullText, image: image, source: source)
             }
-            print("[Session] Sent to channel: \"\(text)\" with \(image != nil ? "image" : "no image")")
+            print("[Session] Sent to channel: \(FileLog.words(text)) with \(image != nil ? "image" : "no image")")
             // Reply comes back via onReply callback — don't set isProcessing = false here
 
         } else {

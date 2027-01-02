@@ -144,11 +144,13 @@ struct ClaudeConfig: Codable {
     private static let storageKey = "ClaudeConfig"
 
     private static let tokenService = "argos.channel"
+    private static let elevenLabsService = "argos.elevenlabs"
 
     func save() {
         var stored = self
-        // Stays in the settings only if the Keychain refused it: never lose the connection.
+        // A secret stays in the settings only if the Keychain refused it: never lose it.
         if Keychain.save(channelToken, Self.tokenService) { stored.channelToken = "" }
+        if Keychain.save(elevenLabsAPIKey, Self.elevenLabsService) { stored.elevenLabsAPIKey = "" }
         if let data = try? JSONEncoder().encode(stored) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)
         }
@@ -182,13 +184,15 @@ struct ClaudeConfig: Codable {
               var config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
             var fresh = ClaudeConfig()
             fresh.channelToken = Keychain.load(tokenService)
+            fresh.elevenLabsAPIKey = Keychain.load(elevenLabsService)
             return fresh
         }
-        if config.channelToken.isEmpty {
-            config.channelToken = Keychain.load(tokenService)
-        } else {
-            config.save() // saved by an older build: move the token now
-        }
+        // A secret still in the settings was saved by an older build: move it now. Read the
+        // others first, because save() removes from the Keychain whatever is empty.
+        let older = !config.channelToken.isEmpty || !config.elevenLabsAPIKey.isEmpty
+        if config.channelToken.isEmpty { config.channelToken = Keychain.load(tokenService) }
+        if config.elevenLabsAPIKey.isEmpty { config.elevenLabsAPIKey = Keychain.load(elevenLabsService) }
+        if older { config.save() }
         return config
     }
 }
