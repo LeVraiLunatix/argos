@@ -34,6 +34,10 @@ La mise en route est dans [docs/PREUVE.md](docs/PREUVE.md). Vérifications propr
 | Parler sans mot d'activation, puis ouvrir `visionclaude.log` | seulement des longueurs (`‹12 chars›`), aucune phrase |
 | Réglages → « Consigner ce qui est dit », reparler | les phrases apparaissent |
 | Une question avec réponse vocale du serveur | son lu comme avant |
+| Siri : « Noter avec Argos », puis une phrase | « Noté. », et la note est dans Modules → Capture |
+| Siri : « Prochain train avec Argos » (gare et clé réglées) | les deux prochains trains, sans ouvrir l'app |
+| Siri : « Demander à Argos » | l'app s'ouvre sur l'assistant et écoute |
+| Capture → partager une photo → Enregistrer l'image | demande l'accès à Photos, puis l'image y est |
 
 Mise à jour du serveur (après fusion sur `main`) : `git -C ~/argos-setup pull && sudo bash ~/argos-setup/vps/install.sh`.
 Retour arrière : `sudo -u argos -H git -C /home/argos/argos checkout 415ab04 && sudo systemctl restart argos` ; avant la mise à jour suivante, `sudo -u argos -H git -C /home/argos/argos checkout main`.

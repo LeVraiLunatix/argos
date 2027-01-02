@@ -168,6 +168,30 @@
           }
         }
       }
+    },
+    "NSPhotoLibraryAddUsageDescription" : {
+      "comment" : "Privacy - usage description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Argos adds a picture to Photos only when you choose to save it."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos añade una imagen a Fotos solo cuando eliges guardarla."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Argos ajoute une image à Photos seulement quand tu choisis de l'enregistrer."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

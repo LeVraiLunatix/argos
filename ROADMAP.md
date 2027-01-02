@@ -27,7 +27,8 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 - [ ] Routeur multi-fournisseurs (serveur), repli, suivi d'usage, de coût et de latence
 - [ ] Client du protocole v2 dans l'app, avec repli automatique sur le chemin actuel
 - [ ] Synthèse en flux, interruption par la voix, détection de la langue
-- [ ] Modèle Apple sur l'appareil pour le hors ligne ; Raccourcis et App Intents
+- [x] Raccourcis et App Intents (à essayer sur l'iPhone)
+- [ ] Modèle Apple sur l'appareil pour le hors ligne
 
 ## Phase 4 — Lunettes et médias
 

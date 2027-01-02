@@ -51,6 +51,12 @@ struct RootView: View {
             Text("Argos enverra à \(link.host):\(String(link.port)) ce que tu dis et ce que voient les lunettes. N'accepte qu'un lien de ton propre serveur.")
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { session.resume() } }
+        .onReceive(AppRouter.shared.$ask) { ask in
+            guard ask else { return }
+            AppRouter.shared.ask = false
+            asking = true
+            session.talkPressed("siri")
+        }
         .task {
             // No microphone to ask for in the simulator: the prompt would hide the screenshots.
             #if !targetEnvironment(simulator)

@@ -74,7 +74,7 @@ class SessionViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     // Modules. The capture, music and train ones keep working when the server is away.
-    let captures = CaptureStore()
+    let captures = CaptureStore.shared
     let sona = SonaClient()
     let trains = TrainClient()
     @Published private(set) var tasks: [LaunchedTask] = LaunchedTask.load()

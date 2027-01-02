@@ -96,6 +96,8 @@
 	<string>Argos connects to the Claude Gateway server on your local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Argos needs microphone access for voice conversations with Claude.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Argos adds a picture to Photos only when you choose to save it.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Argos uses speech recognition to transcribe your voice for Claude.</string>
 	<key>UIBackgroundModes</key>

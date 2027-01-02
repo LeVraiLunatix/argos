@@ -14,6 +14,8 @@ struct Capture: Codable, Identifiable, Equatable {
 
 /// Notes, ideas and photos: written on the iPhone first, sent to the server when it answers.
 @MainActor final class CaptureStore: ObservableObject {
+    /// The app and Siri write through the same one, so neither overwrites the other's notes.
+    static let shared = CaptureStore()
     @Published private(set) var items: [Capture] = []
     private let folder: URL
     private var index: URL { folder.appendingPathComponent("captures.json") }

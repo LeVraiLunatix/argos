@@ -6,6 +6,7 @@
 - `vps/audit.sh` : inventaire du serveur, en lecture seule.
 - Réglage « Consigner ce qui est dit » ; partage et effacement du journal depuis les Réglages.
 - Test de bout en bout du serveur.
+- Siri et Raccourcis : « Demander à Argos », « Noter avec Argos », « Prochain train avec Argos ».
 - `ROADMAP.md`, `CAPABILITIES.md`, `THIRD_PARTY_NOTICES.md`, `TESTING.md`.
 
 ### Modifié
@@ -18,6 +19,7 @@
 - Une réponse ne reste plus bloquée si ElevenLabs ne répond pas.
 - L'audio des réponses ne s'accumule plus sur le serveur.
 - `/message` répond 400 à un corps illisible.
+- Enregistrer dans Photos une image partagée depuis l'app ne devrait plus la faire planter (autorisation manquante).
 
 ### Sécurité
 - Le journal de l'app, visible dans Fichiers, n'écrit plus par défaut ce qui est entendu (y compris sans mot d'activation), dit ou lu dans un code ; les jetons des adresses sont masqués.

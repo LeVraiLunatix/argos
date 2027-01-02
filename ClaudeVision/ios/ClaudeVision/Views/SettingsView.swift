@@ -1,3 +1,4 @@
+import AppIntents
 import SwiftUI
 
 struct SettingsView: View {
@@ -29,6 +30,7 @@ struct SettingsView: View {
             serverCard
             glassesCard
             voiceCard
+            siriCard
             homeAssistantCard
             privacyCard
             Text(version)
@@ -142,6 +144,15 @@ struct SettingsView: View {
             hint("Une pulsation douce dans les lunettes jusqu'à la réponse.")
         } footer: {
             "Pour une voix plus naturelle, télécharge une voix améliorée : Réglages de l'iPhone, Accessibilité, Contenu énoncé, Voix."
+        }
+    }
+
+    // MARK: - Siri
+
+    private var siriCard: some View {
+        group("Siri et Raccourcis") {
+            hint("Dis à Siri « Demander à Argos », « Noter avec Argos » ou « Prochain train avec Argos ». Noter et les trains marchent sans ouvrir l'app.")
+            ShortcutsLink()
         }
     }
 
