@@ -58,6 +58,10 @@ Secrets dans le trousseau : jeton du serveur, jeton Home Assistant, session Sona
 
 Authentification Claude : le Claude Code officiel, non modifié, connecté avec le compte du propriétaire. Aucune clé d'API.
 
+### Réponses directes et budget (`ClaudeVision/channel/ai`)
+
+Avec une clé API, `server.ts` ne passe plus les questions à la session Claude Code : `assistant.ts` appelle l'API Messages, `ledger.ts` réserve puis solde chaque requête dans `usage.db` (SQLite), `pricing.json` porte les tarifs, `tools.ts` les outils permis. Même service, même port, même jeton ; adresses `/ai/usage`, `/ai/settings`, `/ai/key`, `/ai/local`. Détails dans [docs/BUDGET.md](docs/BUDGET.md).
+
 ### Hérité, non utilisé par le déploiement
 
 - `ClaudeVision/server/` : passerelle Express vers l'API Claude, du projet d'origine, jamais testée dans Argos.

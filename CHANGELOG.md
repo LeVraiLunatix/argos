@@ -3,6 +3,11 @@
 ## Non publié
 
 ### Ajouté
+- Avec une clé API sur le serveur : réponses directes de Claude (Haiku 5.5 ; Sonnet 5.6 seulement sur demande) sous un budget mensuel de 5 $ par défaut. Sans clé, rien ne change. Voir [docs/BUDGET.md](docs/BUDGET.md).
+- Écran Intelligence : dépenses réelles, budget, profils, arrêt d'urgence, vision en direct.
+- Commandes gratuites sur l'iPhone : heure, date, calculs, batterie, « lis-moi ça », « ouvre … », « stop », profils, budget.
+- Mode hors ligne, avec le modèle Apple quand l'iPhone l'a.
+- `vps/api-key.sh`.
 - `vps/audit.sh` : inventaire du serveur, en lecture seule.
 - Réglage « Consigner ce qui est dit » ; partage et effacement du journal depuis les Réglages.
 - Test de bout en bout du serveur.

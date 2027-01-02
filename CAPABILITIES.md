@@ -41,8 +41,10 @@ Argos utilise la version 1.1.0 ; la 1.2.0 est sortie (17 décembre 2026). Les in
 | Écoute écran verrouillé tant que le micro tourne | Pris en charge | fonctionnement actuel |
 | Mot d'activation quand l'app est fermée | Impossible | iOS ne le permet pas aux apps tierces |
 | Siri, Raccourcis, App Intents | Pris en charge | fait ; à essayer sur l'iPhone, surtout avec une app installée par AltStore |
-| Modèle Apple sur l'appareil (Foundation Models) | Pris en charge, iPhone compatible Apple Intelligence | à vérifier à la compilation |
-| Texte dans l'image (Vision) | Pris en charge | à faire |
+| Modèle Apple sur l'appareil (Foundation Models) | Pris en charge, iPhone compatible Apple Intelligence | fait ; à essayer sur l'iPhone |
+| Texte dans l'image (Vision) | Pris en charge | fait ; à essayer avec les lunettes |
+| Régler le volume du système | Impossible | iOS ne l'offre pas aux apps : geste sur la branche ou boutons |
+| Ouvrir une autre app | Limité | par son adresse, et seulement quand Argos est à l'écran |
 | Export vers Photos, partage | Pris en charge | à faire |
 | Activités en direct | Pris en charge | mise à jour à distance : APNs |
 | Calendrier, rappels (EventKit) | Pris en charge | avec autorisation |

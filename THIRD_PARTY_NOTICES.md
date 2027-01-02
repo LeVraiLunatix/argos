@@ -14,12 +14,13 @@ Argos est sous licence [MIT](LICENSE) (Copyright (c) 2026 MR Dula Solutions, tex
 
 | Composant | Version | Licence |
 |---|---|---|
+| @anthropic-ai/sdk | 1.25.0 | Apache-2.0 |
 | @modelcontextprotocol/sdk | 1.27.1 | MIT |
 | qrcode | 1.5.4 | MIT |
 | zod (tests) | voir `bun.lock` | MIT |
 | @types/bun, @types/qrcode (développement) | voir `bun.lock` | MIT |
 
-Dépendances transitives installées : licences MIT, ISC et BSD uniquement (relevé du 2 janvier 2027).
+Dépendances transitives installées : licences MIT, ISC, BSD, Apache-2.0 (`@opentelemetry/api`) et Unlicense (`fast-sha256`) (relevé du 2 janvier 2027).
 
 Les dépendances de la passerelle héritée `ClaudeVision/server`, non déployée, n'ont pas été contrôlées.
 

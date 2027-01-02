@@ -36,7 +36,7 @@ Dans l'app Meta AI, active le **mode développeur** (Réglages, puis touche plus
 
 ## Installer le serveur
 
-Sur un serveur Ubuntu, avec un compte Claude (abonnement, aucune clé d'API) :
+Sur un serveur Ubuntu, avec un compte Claude (abonnement ; une clé d'API est facultative, voir [docs/BUDGET.md](docs/BUDGET.md)) :
 
 ```bash
 git clone https://github.com/LeVraiLunatix/argos.git ~/argos-setup

@@ -24,11 +24,13 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 
 ## Phase 3 — IA et voix
 
-- [ ] Routeur multi-fournisseurs (serveur), repli, suivi d'usage, de coût et de latence
+- [x] Routeur Claude sur le serveur existant : Haiku, Sonnet sur demande, budget, suivi des coûts ([docs/BUDGET.md](docs/BUDGET.md))
+- [ ] Essais avec une vraie clé : coût, latence, qualité
+- [ ] Autres fournisseurs, repli
 - [ ] Client du protocole v2 dans l'app, avec repli automatique sur le chemin actuel
 - [ ] Synthèse en flux, interruption par la voix, détection de la langue
 - [x] Raccourcis et App Intents (à essayer sur l'iPhone)
-- [ ] Modèle Apple sur l'appareil pour le hors ligne
+- [x] Modèle Apple sur l'appareil pour le hors ligne (à essayer sur l'iPhone)
 
 ## Phase 4 — Lunettes et médias
 
@@ -39,7 +41,7 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 
 ## Phase 5 — Outils, actions, mémoire, automatisations
 
-- [ ] Client MCP sur le serveur (stdio et HTTP), droits par outil, historique, diagnostics
+- [ ] Client MCP sur le serveur (stdio fait, HTTP à faire), droits par outil, historique, diagnostics
 - [ ] Confirmation sur l'iPhone pour toute action sensible
 - [ ] Mémoire chiffrée, explicite, consultable et effaçable
 - [ ] Tâches et planifications côté serveur ; automatisations sur des déclencheurs réels
@@ -58,6 +60,5 @@ Service `argos-cloud` **à côté** de l'existant, qui reste le chemin par défa
 
 ## Décisions qui t'attendent
 
-1. Programme Apple payant (APNs, plus de re-signature par PC) ?
-2. Quels fournisseurs d'IA, avec quelles clés ?
+1. Acheter du crédit API pour le chemin direct ? (Claude est le fournisseur retenu ; pas de compte Apple payant pour l'instant.)
 3. Retrait du code hérité hors de l'app (`ClaudeVision/server`, `always-on`, `setup.sh`) ?
