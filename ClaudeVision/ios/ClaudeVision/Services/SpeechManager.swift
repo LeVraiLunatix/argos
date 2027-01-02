@@ -2,84 +2,6 @@ import Foundation
 import Speech
 import AVFoundation
 
-// MARK: - ElevenLabs Voice Directory
-
-struct ElevenLabsVoice: Identifiable, Codable, Hashable {
-    let id: String
-    let name: String
-    let description: String
-    let gender: String
-
-    var icon: String {
-        gender == "female" ? "person.crop.circle.fill" : "person.crop.circle"
-    }
-
-    static let allVoices: [ElevenLabsVoice] = [
-        ElevenLabsVoice(id: "21m00Tcm4TlvDq8ikWAM", name: "Rachel", description: "Calm & warm", gender: "female"),
-        ElevenLabsVoice(id: "29vD33N1CtxCmqQRPOHJ", name: "Drew", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "2EiwWnXFnvU5JabPnv8n", name: "Clyde", description: "Deep & strong", gender: "male"),
-        ElevenLabsVoice(id: "5Q0t7uMcjvnagumLfvZi", name: "Paul", description: "Ground news", gender: "male"),
-        ElevenLabsVoice(id: "AZnzlk1XvdvUeBnXmlld", name: "Domi", description: "Assertive", gender: "female"),
-        ElevenLabsVoice(id: "CYw3kZ02Hs0563khs1Fj", name: "Dave", description: "British conversational", gender: "male"),
-        ElevenLabsVoice(id: "D38z5RcWu1voky8WS1ja", name: "Fin", description: "Irish", gender: "male"),
-        ElevenLabsVoice(id: "EXAVITQu4vr4xnSDxMaL", name: "Sarah", description: "Soft & young", gender: "female"),
-        ElevenLabsVoice(id: "ErXwobaYiN019PkySvjV", name: "Antoni", description: "Well-rounded", gender: "male"),
-        ElevenLabsVoice(id: "MF3mGyEYCl7XYWbV9V6O", name: "Elli", description: "Young & emotional", gender: "female"),
-    ]
-
-    static func voice(for id: String) -> ElevenLabsVoice {
-        allVoices.first { $0.id == id } ?? allVoices[0]
-    }
-}
-
-// MARK: - ElevenLabs REST TTS Client (no package dependency)
-
-class ElevenLabsTTSClient {
-    private let apiKey: String
-    private let session = URLSession.shared
-
-    init(apiKey: String) {
-        self.apiKey = apiKey
-    }
-
-    /// Synthesize with optimized latency settings
-    func synthesize(text: String, voiceId: String) async throws -> Data {
-        // Use streaming endpoint for lower time-to-first-byte
-        let url = URL(string: "https://api.elevenlabs.io/v1/text-to-speech/\(voiceId)/stream")!
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("audio/mpeg", forHTTPHeaderField: "Accept")
-        request.setValue(apiKey, forHTTPHeaderField: "xi-api-key")
-        request.timeoutInterval = 15
-
-        let body: [String: Any] = [
-            "text": text,
-            // Flash model — ~75% faster than multilingual_v2, still high quality
-            "model_id": "eleven_flash_v2_5",
-            "voice_settings": [
-                "stability": 0.5,
-                "similarity_boost": 0.75,
-                "style": 0.0,
-                "use_speaker_boost": true
-            ],
-            // Optimize for low latency
-            "optimize_streaming_latency": 3
-        ]
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (data, response) = try await session.data(for: request)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
-            let statusCode = (response as? HTTPURLResponse)?.statusCode ?? 0
-            let errorBody = String(data: data, encoding: .utf8) ?? "unknown"
-            throw NSError(domain: "ElevenLabs", code: statusCode,
-                         userInfo: [NSLocalizedDescriptionKey: "ElevenLabs API error \(statusCode): \(errorBody)"])
-        }
-
-        return data
-    }
-}
-
 // MARK: - Audio Player for MP3 data
 
 class AudioDataPlayer: NSObject, AVAudioPlayerDelegate {
@@ -144,17 +66,13 @@ class SpeechManager: NSObject, ObservableObject {
     private var recognitionTask: SFSpeechRecognitionTask?
     private var audioEngine = AVAudioEngine()
 
-    // TTS — ElevenLabs (direct REST, no package)
-    private var elevenLabsClient: ElevenLabsTTSClient?
-    private var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM" // Rachel default
-
     // TTS — a Home Assistant speech engine (e.g. a Fish Audio voice), streamed.
-    // Takes priority over ElevenLabs when set. Token is read from the Keychain.
+    // Token is read from the Keychain.
     private var haVoiceBaseURL: URL?
     private var haVoiceEngine: String = ""
     private let wavStream = WAVStreamPlayer()
 
-    // Fallback TTS — Apple (if no ElevenLabs key)
+    // Fallback TTS — Apple
     private let appleSynthesizer = AVSpeechSynthesizer()
 
     /// Words to bias recognition toward (the wake word).
@@ -175,18 +93,6 @@ class SpeechManager: NSObject, ObservableObject {
 
     // MARK: - Configuration
 
-    func configureElevenLabs(apiKey: String, voiceId: String? = nil) {
-        if !apiKey.isEmpty {
-            elevenLabsClient = ElevenLabsTTSClient(apiKey: apiKey)
-            if let voiceId { elevenLabsVoiceId = voiceId }
-            let voice = ElevenLabsVoice.voice(for: elevenLabsVoiceId)
-            print("[Speech] ElevenLabs TTS configured (voice: \(voice.name))")
-        } else {
-            elevenLabsClient = nil
-            print("[Speech] No ElevenLabs key — using Apple TTS fallback")
-        }
-    }
-
     func configureHomeAssistantVoice(baseURL: URL?, engineId: String) {
         let engine = engineId.trimmingCharacters(in: .whitespacesAndNewlines)
         haVoiceBaseURL = engine.isEmpty ? nil : baseURL
@@ -203,7 +109,7 @@ class SpeechManager: NSObject, ObservableObject {
         print("[Speech] Language: \(id) (recognizer \(speechRecognizer == nil ? "unavailable" : onDevice ? "on-device" : "server"))")
     }
 
-    /// Speaking speed for every voice (iPhone, ElevenLabs, Home Assistant). 1.0 = normal.
+    /// Speaking speed for every voice (iPhone, server audio, Home Assistant). 1.0 = normal.
     private(set) var speechRate: Double = 1.0
     func setRate(_ rate: Double) {
         speechRate = min(max(rate, 0.5), 2.0)
@@ -217,12 +123,6 @@ class SpeechManager: NSObject, ObservableObject {
         let base = Double(AVSpeechUtteranceDefaultSpeechRate)
         let r = multiplier <= 1 ? base * multiplier : base + (multiplier - 1) * 0.3
         return Float(min(max(r, Double(AVSpeechUtteranceMinimumSpeechRate)), Double(AVSpeechUtteranceMaximumSpeechRate)))
-    }
-
-    func setVoice(_ voiceId: String) {
-        elevenLabsVoiceId = voiceId
-        let voice = ElevenLabsVoice.voice(for: voiceId)
-        print("[Speech] Voice changed to: \(voice.name)")
     }
 
     // MARK: - Authorization
@@ -426,8 +326,6 @@ class SpeechManager: NSObject, ObservableObject {
 
         if let base = haVoiceBaseURL, !HomeAssistantToken.load().isEmpty {
             speakWithHomeAssistant(base: base, text: text)
-        } else if let client = elevenLabsClient {
-            speakWithElevenLabs(client, text: text)
         } else {
             speakWithApple(text)
         }
@@ -585,29 +483,6 @@ class SpeechManager: NSObject, ObservableObject {
 
     private func stopStream() {
         wavStream.stop()
-    }
-
-    private func speakWithElevenLabs(_ client: ElevenLabsTTSClient, text: String) {
-        Task {
-            do {
-                let voiceName = ElevenLabsVoice.voice(for: elevenLabsVoiceId).name
-                print("[Speech] ElevenLabs: synthesizing (voice: \(voiceName))...")
-                let audioData = try await client.synthesize(text: text, voiceId: elevenLabsVoiceId)
-                print("[Speech] ElevenLabs: received \(audioData.count) bytes, playing...")
-
-                AudioDataPlayer.shared.play(data: audioData) { [weak self] in
-                    Task { @MainActor in
-                        self?.isSpeaking = false
-                        self?.onSpeechFinished?()
-                        print("[Speech] ElevenLabs playback finished")
-                    }
-                }
-            } catch {
-                print("[Speech] ElevenLabs error: \(error.localizedDescription)")
-                print("[Speech] Falling back to Apple TTS...")
-                speakWithApple(text)
-            }
-        }
     }
 
     private func speakWithApple(_ text: String) {

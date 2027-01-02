@@ -24,11 +24,9 @@ struct RootView: View {
             Tab("Réglages", systemImage: "slider.horizontal.3", value: "settings") {
                 SettingsView(
                     config: $session.config,
-                    activeFrameSource: $session.activeFrameSource,
                     isConnected: session.isConnected,
                     frameSourceStatus: session.frameSourceStatus,
                     rayBanManager: session.rayBanManager,
-                    modeManager: session.modeManager,
                     onConnect: { Task { await session.connect() } },
                     onConnectGlasses: { Task { await session.connectGlasses() } },
                     onPreviewVoice: { session.previewVoice() }

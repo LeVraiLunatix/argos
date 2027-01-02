@@ -2,18 +2,15 @@ import SwiftUI
 
 struct SettingsView: View {
     @Binding var config: ClaudeConfig
-    @Binding var activeFrameSource: FrameSourceType
     let isConnected: Bool
     let frameSourceStatus: FrameSourceStatus
     let rayBanManager: RayBanManager
-    @ObservedObject var modeManager: ModeManager
     let onConnect: () -> Void
     let onConnectGlasses: () -> Void
     var onPreviewVoice: (() -> Void)? = nil
     @State private var testResult: String?
     @State private var isTesting = false
     @State private var showRayBanInstructions = false
-    @State private var showAddCustomMode = false
     @State private var haToken: String = HomeAssistantToken.load()
     @State private var haTestResult: String?
     @State private var haVoices: [(id: String, name: String)] = []
@@ -45,9 +42,6 @@ struct SettingsView: View {
             .tint(accentColor)
             .sheet(isPresented: $showRayBanInstructions) {
                 RayBanInstructionsView()
-            }
-            .sheet(isPresented: $showAddCustomMode) {
-                AddCustomModeView(modeManager: modeManager)
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -284,169 +278,6 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Modes Section
-
-    private var modesSection: some View {
-        Section {
-            // Active mode display
-            HStack(spacing: 14) {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(modeManager.activeMode.swiftColor.opacity(0.15))
-                        .frame(width: 36, height: 36)
-                    Image(systemName: modeManager.activeMode.icon)
-                        .font(.system(size: 18))
-                        .foregroundStyle(modeManager.activeMode.swiftColor)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Active: \(modeManager.activeMode.name)")
-                        .font(.headline)
-                    Text(modeManager.activeMode.systemPrompt.prefix(60) + "...")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Spacer()
-            }
-            .padding(.vertical, 2)
-
-            // Built-in modes with visibility toggles
-            ForEach(VisionMode.builtInModes) { mode in
-                HStack(spacing: 14) {
-                    ZStack {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(mode.swiftColor.opacity(0.15))
-                            .frame(width: 30, height: 30)
-                        Image(systemName: mode.icon)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(mode.swiftColor)
-                    }
-                    Text(mode.name)
-                    Spacer()
-                    Toggle(isOn: Binding(
-                        get: { modeManager.isBuiltInModeVisible(mode.id) },
-                        set: { _ in modeManager.toggleBuiltInModeVisibility(id: mode.id) }
-                    )) { EmptyView() }
-                    .labelsHidden()
-                }
-            }
-
-            // Custom modes (swipe to delete)
-            let customModes = modeManager.allModes.filter { !$0.isBuiltIn }
-            if !customModes.isEmpty {
-                ForEach(customModes) { mode in
-                    HStack(spacing: 14) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(mode.swiftColor.opacity(0.15))
-                                .frame(width: 30, height: 30)
-                            Image(systemName: mode.icon)
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(mode.swiftColor)
-                        }
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(mode.name)
-                                .font(.body)
-                            Text("Custom")
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Image(systemName: "star.fill")
-                            .font(.system(size: 10))
-                            .foregroundStyle(mode.swiftColor.opacity(0.6))
-                    }
-                }
-                .onDelete { indexSet in
-                    for index in indexSet {
-                        let mode = customModes[index]
-                        modeManager.deleteCustomMode(id: mode.id)
-                    }
-                }
-            }
-
-            // Add Custom Mode button
-            Button {
-                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                showAddCustomMode = true
-            } label: {
-                HStack(spacing: 14) {
-                    settingIcon("plus.circle.fill", color: accentColor)
-                    Text("Add Custom Mode")
-                        .foregroundStyle(.primary)
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundStyle(.tertiary)
-                }
-            }
-        } header: {
-            Label("Vision Modes", systemImage: "eye.circle")
-                .textCase(nil)
-                .font(.subheadline.weight(.semibold))
-        }
-    }
-
-    // MARK: - Camera Source
-
-    private var cameraSection: some View {
-        Section {
-            Picker("Source", selection: $activeFrameSource) {
-                ForEach(FrameSourceType.allCases) { source in
-                    Label(source.rawValue, systemImage: source.icon)
-                        .tag(source)
-                }
-            }
-            .pickerStyle(.segmented)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-
-            HStack(spacing: 14) {
-                settingIcon("camera.badge.ellipsis", color: .purple)
-                Text("Status")
-                Spacer()
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(frameStatusDotColor)
-                        .frame(width: 8, height: 8)
-                    Text(frameSourceStatus.label)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 14) {
-                    settingIcon("timer", color: .purple)
-                    Text("Frame Interval")
-                    Spacer()
-                    Text("\(config.videoFrameInterval, specifier: "%.1f")s")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                Slider(value: $config.videoFrameInterval, in: 0.5...5.0, step: 0.5)
-                    .tint(accentColor)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 14) {
-                    settingIcon("photo.badge.checkmark", color: .purple)
-                    Text("JPEG Quality")
-                    Spacer()
-                    Text("\(Int(config.videoJPEGQuality * 100))%")
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
-                }
-                Slider(value: $config.videoJPEGQuality, in: 0.1...1.0, step: 0.1)
-                    .tint(accentColor)
-            }
-        } header: {
-            Label("Camera Source", systemImage: "camera")
-                .textCase(nil)
-                .font(.subheadline.weight(.semibold))
-        }
-    }
-
     // MARK: - Ray-Ban Section
 
     private var cameraModeDetail: LocalizedStringKey {
@@ -525,11 +356,9 @@ struct SettingsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(rayBanManager.glassesName)
                         .font(.body)
-                    if activeFrameSource == .rayBan {
-                        Text("Stream: \(frameSourceStatus.label)")
-                            .font(.caption)
-                            .foregroundStyle(frameSourceStatus.isConnected ? .green : accentColor)
-                    }
+                    Text("Stream: \(frameSourceStatus.label)")
+                        .font(.caption)
+                        .foregroundStyle(frameSourceStatus.isConnected ? .green : accentColor)
                 }
 
                 Spacer()
@@ -693,59 +522,6 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - ElevenLabs Section
-
-    private var elevenLabsSection: some View {
-        Section {
-            HStack(spacing: 14) {
-                settingIcon("key.fill", color: .cyan)
-                Text("API Key")
-                Spacer()
-                SecureField("ElevenLabs API key", text: $config.elevenLabsAPIKey)
-                    .multilineTextAlignment(.trailing)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-            }
-
-            if !config.elevenLabsAPIKey.isEmpty {
-                let selectedVoice = ElevenLabsVoice.voice(for: config.elevenLabsVoiceId)
-
-                // Voice picker (Navigation-style for better UX)
-                Picker(selection: $config.elevenLabsVoiceId) {
-                    ForEach(ElevenLabsVoice.allVoices) { voice in
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(voice.name)
-                                    .font(.body)
-                                Text(voice.description)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                        .tag(voice.id)
-                    }
-                } label: {
-                    HStack(spacing: 14) {
-                        settingIcon("person.wave.2.fill", color: .cyan)
-                        Text("Voice")
-                        Spacer()
-                        Text(selectedVoice.name)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .onChange(of: config.elevenLabsVoiceId) { _, newValue in
-                    let voice = ElevenLabsVoice.voice(for: newValue)
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                    print("[Settings] Voice changed to: \(voice.name)")
-                }
-            }
-        } header: {
-            Label("ElevenLabs TTS", systemImage: "waveform.circle")
-                .textCase(nil)
-                .font(.subheadline.weight(.semibold))
-        }
-    }
-
     // MARK: - Helpers
 
     private func settingIcon(_ name: String, color: Color) -> some View {
@@ -756,15 +532,6 @@ struct SettingsView: View {
             Image(systemName: name)
                 .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(color)
-        }
-    }
-
-    private var frameStatusDotColor: Color {
-        switch frameSourceStatus {
-        case .connected: return .green
-        case .connecting: return .yellow
-        case .error: return .red
-        default: return .gray
         }
     }
 
@@ -788,189 +555,6 @@ struct SettingsView: View {
             }
             isTesting = false
         }
-    }
-}
-
-// MARK: - Add Custom Mode Sheet
-
-struct AddCustomModeView: View {
-    @ObservedObject var modeManager: ModeManager
-    @Environment(\.dismiss) private var dismiss
-
-    @State private var name = ""
-    @State private var selectedIcon = "star.fill"
-    @State private var selectedColor = "#E87B35"
-    @State private var systemPrompt = ""
-    @State private var quickActionsText = ""
-
-    private let accentColor = Color(red: 232/255, green: 123/255, blue: 53/255)
-
-    // Grid of common SF Symbols for the icon picker
-    private let iconOptions: [String] = [
-        "star.fill", "heart.fill", "flame.fill", "leaf.fill",
-        "hammer.fill", "paintbrush.fill", "wrench.fill", "scissors",
-        "cart.fill", "bag.fill", "creditcard.fill", "house.fill",
-        "building.2.fill", "car.fill", "airplane", "bus.fill",
-        "cross.case.fill", "stethoscope", "pill.fill", "syringe.fill",
-        "book.fill", "graduationcap.fill", "pencil", "ruler.fill",
-        "music.note", "film.fill", "camera.fill", "photo.fill",
-        "gamecontroller.fill", "sportscourt.fill", "figure.walk", "dumbbell.fill",
-        "cup.and.saucer.fill", "fork.knife", "wineglass.fill", "birthday.cake.fill",
-        "pawprint.fill", "globe", "map.fill", "location.fill",
-        "magnifyingglass", "lightbulb.fill", "antenna.radiowaves.left.and.right", "wifi",
-        "lock.fill", "key.fill", "shield.fill", "checkmark.seal.fill",
-        "chart.bar.fill", "chart.pie.fill", "function", "number"
-    ]
-
-    // Preset colors for the color picker
-    private let colorOptions: [String] = [
-        "#E87B35", "#EF4444", "#F59E0B", "#EAB308",
-        "#22C55E", "#06B6D4", "#3B82F6", "#6366F1",
-        "#A855F7", "#EC4899", "#F43F5E", "#84CC16"
-    ]
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                // Name
-                Section("Mode Name") {
-                    TextField("e.g. Chef, Gardener, Tutor", text: $name)
-                }
-
-                // Icon
-                Section("Icon") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 8), spacing: 8) {
-                        ForEach(iconOptions, id: \.self) { icon in
-                            Button {
-                                selectedIcon = icon
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            } label: {
-                                Image(systemName: icon)
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundStyle(selectedIcon == icon ? .white : .primary)
-                                    .frame(width: 36, height: 36)
-                                    .background(
-                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                            .fill(selectedIcon == icon ? previewColor : Color(.systemGray5))
-                                    )
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                // Color
-                Section("Color") {
-                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 6), spacing: 8) {
-                        ForEach(colorOptions, id: \.self) { hex in
-                            let color = hexToColor(hex)
-                            Button {
-                                selectedColor = hex
-                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
-                            } label: {
-                                ZStack {
-                                    Circle()
-                                        .fill(color)
-                                        .frame(width: 36, height: 36)
-                                    if selectedColor == hex {
-                                        Circle()
-                                            .strokeBorder(.white, lineWidth: 2.5)
-                                            .frame(width: 36, height: 36)
-                                        Image(systemName: "checkmark")
-                                            .font(.system(size: 12, weight: .bold))
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                }
-
-                // System Prompt
-                Section {
-                    TextEditor(text: $systemPrompt)
-                        .frame(minHeight: 100)
-                        .font(.body)
-                } header: {
-                    Text("System Prompt")
-                }
-
-                // Quick Actions
-                Section {
-                    TextField("What is this?, Check condition, Read label", text: $quickActionsText)
-                } header: {
-                    Text("Quick Actions (comma-separated)")
-                }
-
-                // Preview
-                Section("Preview") {
-                    HStack(spacing: 12) {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .fill(previewColor.opacity(0.15))
-                                .frame(width: 40, height: 40)
-                            Image(systemName: selectedIcon)
-                                .font(.system(size: 20, weight: .medium))
-                                .foregroundStyle(previewColor)
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name.isEmpty ? String(localized: "Untitled Mode") : name)
-                                .font(.headline)
-                            Text(systemPrompt.isEmpty ? String(localized: "No system prompt") : String(systemPrompt.prefix(50)) + "...")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                }
-            }
-            .navigationTitle("New Custom Mode")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save") {
-                        saveMode()
-                    }
-                    .fontWeight(.semibold)
-                    .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || systemPrompt.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-        }
-    }
-
-    private var previewColor: Color {
-        hexToColor(selectedColor)
-    }
-
-    private func hexToColor(_ hex: String) -> Color {
-        let cleaned = hex.trimmingCharacters(in: CharacterSet(charactersIn: "#"))
-        guard cleaned.count == 6, let value = UInt64(cleaned, radix: 16) else { return .orange }
-        let r = Double((value >> 16) & 0xFF) / 255.0
-        let g = Double((value >> 8) & 0xFF) / 255.0
-        let b = Double(value & 0xFF) / 255.0
-        return Color(red: r, green: g, blue: b)
-    }
-
-    private func saveMode() {
-        let actions = quickActionsText
-            .split(separator: ",")
-            .map { $0.trimmingCharacters(in: .whitespaces) }
-            .filter { !$0.isEmpty }
-
-        modeManager.addCustomMode(
-            name: name.trimmingCharacters(in: .whitespaces),
-            icon: selectedIcon,
-            color: selectedColor,
-            prompt: systemPrompt.trimmingCharacters(in: .whitespaces),
-            quickActions: actions
-        )
-
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
-        dismiss()
     }
 }
 

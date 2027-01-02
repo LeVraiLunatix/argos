@@ -99,10 +99,6 @@ class AudioSessionManager {
         print("[Audio] No Bluetooth mic found — using iPhone mic")
     }
 
-    func deactivate() {
-        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
-    }
-
     private func setupNotifications() {
         NotificationCenter.default.addObserver(
             self,

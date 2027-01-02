@@ -6,9 +6,9 @@ import MWDATCamera
 import MWDATInputs
 
 @MainActor
-class RayBanManager: NSObject, ObservableObject, FrameSource {
+class RayBanManager: NSObject, ObservableObject {
 
-    // MARK: - FrameSource Protocol
+    // MARK: - State
 
     @Published var latestFrame: Data?
     @Published var latestImage: UIImage?
@@ -16,7 +16,6 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
     @Published private(set) var connectionStatus: FrameSourceStatus = .disconnected
     @Published var frameCount: Int = 0
 
-    let sourceType: FrameSourceType = .rayBan
 
     /// Set once the SDK accepted `configure()`: touching `Wearables.shared` without it kills the app.
     static var sdkReady = false
@@ -146,7 +145,7 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         }
     }
 
-    // MARK: - FrameSource Implementation
+    // MARK: - Start / Stop
 
     func start() throws {
         guard Self.sdkReady else {
@@ -602,15 +601,5 @@ class RayBanManager: NSObject, ObservableObject, FrameSource {
         donState = .unknown
         hingeState = .unknown
         thermalLevel = .unknown
-    }
-
-    func consumeFrame() -> Data? {
-        return latestFrame
-    }
-
-    func cleanup() {
-        stop()
-        registrationTask?.cancel()
-        registrationTask = nil
     }
 }

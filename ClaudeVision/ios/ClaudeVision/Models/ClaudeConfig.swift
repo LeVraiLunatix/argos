@@ -6,8 +6,6 @@ struct ClaudeConfig: Codable {
     var videoFrameInterval: TimeInterval = 1.0
     var videoJPEGQuality: Double = 0.85
     var speechPauseThreshold: TimeInterval = 2.0
-    var elevenLabsAPIKey: String = ""
-    var elevenLabsVoiceId: String = "21m00Tcm4TlvDq8ikWAM" // Rachel (default)
     var channelToken: String = ""
     /// Optional second address for the same Mac, used when the home host can't be
     /// reached, e.g. the Mac's Tailscale name (my-mac.tailnet.ts.net) for use away from home.
@@ -35,7 +33,7 @@ struct ClaudeConfig: Codable {
     /// How fast replies are spoken: 1.0 = normal, 0.7 slower, up to 1.5 faster.
     var speechRate: Double = 1.0
     /// Home Assistant speech engine to speak replies with (e.g. a Fish Audio
-    /// voice, "tts.my_voice"). Blank = ElevenLabs if set, else the iPhone voice.
+    /// voice, "tts.my_voice"). Blank = the iPhone voice.
     var homeAssistantVoice: String = ""
     /// "always": every sentence is sent. "wake": only sentences starting with
     /// "Hey Claude" (or the wake word), right after a glasses button press, or as
@@ -135,22 +133,18 @@ struct ClaudeConfig: Codable {
         return comps.url ?? URL(string: "ws://127.0.0.1:18790/ws")!
     }
 
-    var chatURL: URL { baseURL.appendingPathComponent("chat") }
     var healthURL: URL { baseURL.appendingPathComponent("health") }
-    var toolsURL: URL { baseURL.appendingPathComponent("tools") }
 
     // MARK: - Persistence
 
     private static let storageKey = "ClaudeConfig"
 
     private static let tokenService = "argos.channel"
-    private static let elevenLabsService = "argos.elevenlabs"
 
     func save() {
         var stored = self
-        // A secret stays in the settings only if the Keychain refused it: never lose it.
+        // Stays in the settings only if the Keychain refused it: never lose the connection.
         if Keychain.save(channelToken, Self.tokenService) { stored.channelToken = "" }
-        if Keychain.save(elevenLabsAPIKey, Self.elevenLabsService) { stored.elevenLabsAPIKey = "" }
         if let data = try? JSONEncoder().encode(stored) {
             UserDefaults.standard.set(data, forKey: Self.storageKey)
         }
@@ -184,15 +178,13 @@ struct ClaudeConfig: Codable {
               var config = try? JSONDecoder().decode(ClaudeConfig.self, from: data) else {
             var fresh = ClaudeConfig()
             fresh.channelToken = Keychain.load(tokenService)
-            fresh.elevenLabsAPIKey = Keychain.load(elevenLabsService)
             return fresh
         }
-        // A secret still in the settings was saved by an older build: move it now. Read the
-        // others first, because save() removes from the Keychain whatever is empty.
-        let older = !config.channelToken.isEmpty || !config.elevenLabsAPIKey.isEmpty
-        if config.channelToken.isEmpty { config.channelToken = Keychain.load(tokenService) }
-        if config.elevenLabsAPIKey.isEmpty { config.elevenLabsAPIKey = Keychain.load(elevenLabsService) }
-        if older { config.save() }
+        if config.channelToken.isEmpty {
+            config.channelToken = Keychain.load(tokenService)
+        } else {
+            config.save() // saved by an older build: move the token now
+        }
         return config
     }
 }
@@ -210,8 +202,6 @@ extension ClaudeConfig {
         speechPauseThreshold = try c.decodeIfPresent(TimeInterval.self, forKey: .speechPauseThreshold) ?? speechPauseThreshold
         // 1.5 s (the old default) cut people off mid-thought; move it to the new default.
         if speechPauseThreshold == 1.5 { speechPauseThreshold = 2.0 }
-        elevenLabsAPIKey = try c.decodeIfPresent(String.self, forKey: .elevenLabsAPIKey) ?? elevenLabsAPIKey
-        elevenLabsVoiceId = try c.decodeIfPresent(String.self, forKey: .elevenLabsVoiceId) ?? elevenLabsVoiceId
         channelToken = try c.decodeIfPresent(String.self, forKey: .channelToken) ?? channelToken
         awayHost = try c.decodeIfPresent(String.self, forKey: .awayHost) ?? awayHost
         homeAssistantURL = try c.decodeIfPresent(String.self, forKey: .homeAssistantURL) ?? homeAssistantURL

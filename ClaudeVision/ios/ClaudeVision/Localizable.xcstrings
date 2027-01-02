@@ -23,9 +23,6 @@
     "%lld%%": {
       "shouldTranslate": false
     },
-    "+%lld": {
-      "shouldTranslate": false
-    },
     "18790": {
       "shouldTranslate": false
     },
@@ -77,16 +74,6 @@
         }
       }
     },
-    "Active: %@": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Activo: %@"
-          }
-        }
-      }
-    },
     "Add address and token": {
       "localizations": {
         "es": {
@@ -99,16 +86,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajoute l'adresse et le jeton"
-          }
-        }
-      }
-    },
-    "Add Custom Mode": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agregar modo personalizado"
           }
         }
       }
@@ -141,26 +118,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toujours"
-          }
-        }
-      }
-    },
-    "API Key": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave de API"
-          }
-        }
-      }
-    },
-    "App won't open after a week: free Apple IDs re-sign every 7 days — re-run ./setup.sh with the iPhone plugged in": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La app no abre después de una semana: con un Apple ID gratuito hay que volver a firmarla cada 7 días; vuelve a ejecutar ./setup.sh con el iPhone conectado"
           }
         }
       }
@@ -262,26 +219,6 @@
         }
       }
     },
-    "Camera off · Claude won't look": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámara apagada · Claude no va a mirar"
-          }
-        }
-      }
-    },
-    "Camera on when you ask · say “what's this?” or double-press": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La cámara se prende cuando lo pides · di «¿qué es esto?» o presiona dos veces"
-          }
-        }
-      }
-    },
     "Camera permission denied. Grant it in the Meta AI app.": {
       "localizations": {
         "es": {
@@ -298,46 +235,6 @@
         }
       }
     },
-    "Camera Source": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuente de cámara"
-          }
-        }
-      }
-    },
-    "Camera: always": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámara: siempre"
-          }
-        }
-      }
-    },
-    "Camera: auto": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámara: auto"
-          }
-        }
-      }
-    },
-    "Camera: off": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cámara: apagada"
-          }
-        }
-      }
-    },
     "Can't reach it": {
       "localizations": {
         "es": {
@@ -350,16 +247,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Injoignable"
-          }
-        }
-      }
-    },
-    "Cancel": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cancelar"
           }
         }
       }
@@ -399,16 +286,6 @@
         }
       }
     },
-    "Color": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Color"
-          }
-        }
-      }
-    },
     "Connect": {
       "localizations": {
         "es": {
@@ -437,16 +314,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connecter les lunettes avec Meta AI"
-          }
-        }
-      }
-    },
-    "Connect to this server?": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Conectar a este servidor?"
           }
         }
       }
@@ -483,22 +350,6 @@
         }
       }
     },
-    "Copied!": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¡Copiado!"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Copié"
-          }
-        }
-      }
-    },
     "Couldn't create the glasses camera. Try again.": {
       "localizations": {
         "es": {
@@ -511,16 +362,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible d'ouvrir la caméra des lunettes. Réessaie."
-          }
-        }
-      }
-    },
-    "Custom": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Personalizado"
           }
         }
       }
@@ -605,29 +446,6 @@
         }
       }
     },
-    "e.g. Chef, Gardener, Tutor": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "p. ej. Chef, Jardinero, Tutor"
-          }
-        }
-      }
-    },
-    "ElevenLabs API key": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Clave de API de ElevenLabs"
-          }
-        }
-      }
-    },
-    "ElevenLabs TTS": {
-      "shouldTranslate": false
-    },
     "Enter your server's Tailscale name in Settings → Host, or open the setup link from the server.": {
       "localizations": {
         "es": {
@@ -676,26 +494,6 @@
         }
       }
     },
-    "Every question gets a photo; faster, uses more battery": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada pregunta lleva foto; más rápido, gasta más batería"
-          }
-        }
-      }
-    },
-    "Everything it hears, including other people": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Todo lo que oye, incluida otra gente"
-          }
-        }
-      }
-    },
     "Failed": {
       "localizations": {
         "es": {
@@ -724,16 +522,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suis l'appairage dans l'app pour connecter les lunettes en Bluetooth"
-          }
-        }
-      }
-    },
-    "Frame Interval": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Intervalo de cuadros"
           }
         }
       }
@@ -834,16 +622,6 @@
         }
       }
     },
-    "Hey Claude": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oye Claude"
-          }
-        }
-      }
-    },
     "High-quality photos": {
       "localizations": {
         "es": {
@@ -897,16 +675,6 @@
         }
       }
     },
-    "Icon": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ícono"
-          }
-        }
-      }
-    },
     "In the Meta AI app, go to:\nSettings → App Info, then tap the app version number 5 times": {
       "localizations": {
         "es": {
@@ -919,22 +687,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans Meta AI, va dans :\nRéglages → Infos sur l'app, puis touche 5 fois le numéro de version"
-          }
-        }
-      }
-    },
-    "Invalid response from server": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Respuesta no válida del servidor"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réponse illisible du serveur"
           }
         }
       }
@@ -955,16 +707,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "iPhone / ElevenLabs"
-          }
-        }
-      }
-    },
-    "JPEG Quality": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calidad JPEG"
           }
         }
       }
@@ -1001,16 +743,6 @@
         }
       }
     },
-    "Listening · tap to send now": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escuchando · toca para enviar ya"
-          }
-        }
-      }
-    },
     "long-lived token": {
       "localizations": {
         "es": {
@@ -1043,26 +775,6 @@
         }
       }
     },
-    "Looks when you ask or double-press; saves battery": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mira cuando lo pides o presionas dos veces; ahorra batería"
-          }
-        }
-      }
-    },
-    "Server": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Servidor"
-          }
-        }
-      }
-    },
     "your-server.tailnet.ts.net": {
       "shouldTranslate": false
     },
@@ -1078,16 +790,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vérifie que les lunettes sont à jour (Meta AI le propose si besoin)"
-          }
-        }
-      }
-    },
-    "Message...": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mensaje..."
           }
         }
       }
@@ -1204,52 +906,6 @@
         }
       }
     },
-    "Mode Name": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nombre del modo"
-          }
-        }
-      }
-    },
-    "Never takes pictures": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nunca toma fotos"
-          }
-        }
-      }
-    },
-    "New Custom Mode": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nuevo modo personalizado"
-          }
-        }
-      }
-    },
-    "No camera available on this device": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No hay cámara disponible en este dispositivo"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aucune caméra sur cet appareil"
-          }
-        }
-      }
-    },
     "No Device": {
       "localizations": {
         "es": {
@@ -1278,16 +934,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun appareil trouvé : lunettes allumées, branches dépliées, connectées à cet iPhone dans Meta AI"
-          }
-        }
-      }
-    },
-    "No system prompt": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sin instrucciones del sistema"
           }
         }
       }
@@ -1340,16 +986,6 @@
         }
       }
     },
-    "Nothing until you press the mic or the glasses button": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nada hasta que tocas el micrófono o el botón de los lentes"
-          }
-        }
-      }
-    },
     "Off": {
       "localizations": {
         "es": {
@@ -1362,16 +998,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Jamais"
-          }
-        }
-      }
-    },
-    "Only what starts with “Hey Claude”, plus the button": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo lo que empieza con «Oye Claude», y el botón"
           }
         }
       }
@@ -1498,26 +1124,6 @@
         }
       }
     },
-    "Preview": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vista previa"
-          }
-        }
-      }
-    },
-    "Quick Actions (comma-separated)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Acciones rápidas (separadas por comas)"
-          }
-        }
-      }
-    },
     "Ray-Ban Setup": {
       "localizations": {
         "es": {
@@ -1546,16 +1152,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Prêt"
-          }
-        }
-      }
-    },
-    "Receiving stream...": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Recibiendo video..."
           }
         }
       }
@@ -1636,26 +1232,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Redémarre les lunettes avec l'interrupteur : éteins, attends 5 secondes, rallume"
-          }
-        }
-      }
-    },
-    "Save": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guardar"
-          }
-        }
-      }
-    },
-    "Say “Hey Claude”, or tap to talk": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Di «Oye Claude» o toca para hablar"
           }
         }
       }
@@ -1759,16 +1335,6 @@
         }
       }
     },
-    "Source": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fuente"
-          }
-        }
-      }
-    },
     "Speaking": {
       "localizations": {
         "es": {
@@ -1813,16 +1379,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Langue parlée"
-          }
-        }
-      }
-    },
-    "Status": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Estado"
           }
         }
       }
@@ -1875,26 +1431,6 @@
         }
       }
     },
-    "System Prompt": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instrucciones del sistema"
-          }
-        }
-      }
-    },
-    "Talk, then tap again to send": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Habla y toca otra vez para enviar"
-          }
-        }
-      }
-    },
     "Tap Connect to establish a session": {
       "localizations": {
         "es": {
@@ -1907,36 +1443,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touche Se connecter pour ouvrir la session"
-          }
-        }
-      }
-    },
-    "Tap to connect": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca para conectar"
-          }
-        }
-      }
-    },
-    "Tap to interrupt": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca para interrumpir"
-          }
-        }
-      }
-    },
-    "Tap to talk (or press the glasses button)": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toca para hablar (o presiona el botón de los lentes)"
           }
         }
       }
@@ -2001,16 +1507,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je réfléchis"
-          }
-        }
-      }
-    },
-    "Thinking…": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pensando…"
           }
         }
       }
@@ -2095,26 +1591,6 @@
         }
       }
     },
-    "Type a message": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Escribir un mensaje"
-          }
-        }
-      }
-    },
-    "Untitled Mode": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modo sin nombre"
-          }
-        }
-      }
-    },
     "Upload failed": {
       "localizations": {
         "es": {
@@ -2127,26 +1603,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'envoi a échoué"
-          }
-        }
-      }
-    },
-    "Vision Modes": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modos de visión"
-          }
-        }
-      }
-    },
-    "Argos will send what you say and what the glasses see to %@:%@. Only accept a link from your own server.": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Argos le va a mandar lo que digas y lo que vean los lentes a %1$@:%2$@. Acepta solo un enlace de tu propio servidor."
           }
         }
       }
@@ -2215,36 +1671,6 @@
         }
       }
     },
-    "What Claude saw": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo que vio Claude"
-          }
-        }
-      }
-    },
-    "What is this?, Check condition, Read label": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Qué es esto?, Revisa el estado, Lee la etiqueta"
-          }
-        }
-      }
-    },
-    "You": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tú"
-          }
-        }
-      }
-    },
     "Your glasses need a Meta software update. Opening Meta AI…": {
       "localizations": {
         "es": {
@@ -2289,16 +1715,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autorise Argos dans l'app Meta AI (Réglages → Connecter les lunettes)."
-          }
-        }
-      }
-    },
-    "Back in Argos, set Camera Source to Meta Ray-Ban": {
-      "localizations": {
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De vuelta en Argos, elige Meta Ray-Ban como fuente de cámara"
           }
         }
       }
