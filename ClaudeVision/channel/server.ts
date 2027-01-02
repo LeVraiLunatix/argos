@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync, appendFileSync, mkdirSync, statSync, copyF
 import { homedir, networkInterfaces } from 'os'
 import { join, extname, basename } from 'path'
 import type { ServerWebSocket } from 'bun'
+import { createHash, timingSafeEqual } from 'crypto'
 import QRCode from 'qrcode'
 
 // ── Config ──────────────────────────────────────────────────────────────────
@@ -73,6 +74,10 @@ try {
 let ELEVENLABS_KEY = process.env.ELEVENLABS_API_KEY ?? ''
 const ELEVENLABS_VOICE = process.env.ELEVENLABS_VOICE_ID ?? 'XB0fDUnXU5powFXDhCwa' // Charlotte
 const ELEVENLABS_MODEL = 'eleven_flash_v2_5'
+const ELEVENLABS_URL = process.env.ARGOS_ELEVENLABS_URL ?? 'https://api.elevenlabs.io/v1/text-to-speech'
+// The text reply waits for its audio, so a speech service that hangs must not hang the reply.
+const TTS_TIMEOUT_MS = Number(process.env.ARGOS_TTS_TIMEOUT_MS ?? 8000)
+const TTS_KEEP_MS = 3_600_000 // the phone plays a reply at once: an hour is plenty
 
 // ── Local time helpers ───────────────────────────────────────────────────
 function localParts(d = new Date()) {
@@ -140,14 +145,19 @@ function loadOrCreateToken(): string {
 }
 const CHANNEL_TOKEN = process.env.VISIONCLAUDE_TOKEN ?? loadOrCreateToken()
 
+/** Compares in constant time: how long a refusal takes says nothing about the token. */
+function same(a: string, b: string): boolean {
+  const digest = (s: string) => createHash('sha256').update(s).digest()
+  return timingSafeEqual(digest(a), digest(b))
+}
+
 function checkAuth(req: Request): boolean {
   // Check Authorization header: "Bearer <token>"
   const authHeader = req.headers.get('authorization')
-  if (authHeader === `Bearer ${CHANNEL_TOKEN}`) return true
+  if (authHeader && same(authHeader, `Bearer ${CHANNEL_TOKEN}`)) return true
   // Check query param: ?token=<token>
-  const url = new URL(req.url)
-  if (url.searchParams.get('token') === CHANNEL_TOKEN) return true
-  return false
+  const query = new URL(req.url).searchParams.get('token')
+  return query !== null && same(query, CHANNEL_TOKEN)
 }
 
 function unauthorized(): Response {
@@ -189,13 +199,25 @@ function log(msg: string) {
 }
 
 // ── ElevenLabs TTS ──────────────────────────────────────────────────────────
+/** Old spoken replies only. Anything else in the outbox (the personal IPA) stays. */
+function pruneOutbox() {
+  let names: string[] = []
+  try { names = readdirSync(OUTBOX_DIR) } catch { return }
+  for (const name of names) {
+    if (!/^tts-\d+\.mp3$/.test(name)) continue
+    const path = join(OUTBOX_DIR, name)
+    try { if (Date.now() - statSync(path).mtimeMs > TTS_KEEP_MS) unlinkSync(path) } catch {}
+  }
+}
+
 async function generateTTS(text: string): Promise<string | undefined> {
   if (!ELEVENLABS_KEY) return undefined
   try {
     const resp = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${ELEVENLABS_VOICE}`,
+      `${ELEVENLABS_URL}/${ELEVENLABS_VOICE}`,
       {
         method: 'POST',
+        signal: AbortSignal.timeout(TTS_TIMEOUT_MS),
         headers: {
           'Content-Type': 'application/json',
           'xi-api-key': ELEVENLABS_KEY,
@@ -212,6 +234,7 @@ async function generateTTS(text: string): Promise<string | undefined> {
       return undefined
     }
     mkdirSync(OUTBOX_DIR, { recursive: true })
+    pruneOutbox()
     const buf = Buffer.from(await resp.arrayBuffer())
     const name = `tts-${Date.now()}.mp3`
     writeFileSync(join(OUTBOX_DIR, name), buf)
@@ -670,7 +693,8 @@ Bun.serve({
     // ── Text-only message via POST ──────────────────────────────────────
     if (url.pathname === '/message' && req.method === 'POST') {
       return (async () => {
-        const body = await req.json() as { text?: string; source?: string; id?: string }
+        const body = await req.json().catch(() => null) as { text?: string; source?: string; id?: string } | null
+        if (!body) return Response.json({ error: 'bad request' }, { status: 400 })
         const id = body.id ?? nextId()
         const source = asSource(body.source)
         const text = body.text ?? ''
@@ -715,7 +739,10 @@ Bun.serve({
       if (!checkAuth(req)) return unauthorized()
       try {
         const body = await req.json() as { key?: string }
-        if (!body.key) return Response.json({ error: 'missing key' }, { status: 400 })
+        // The key goes into the .env file: a line break in it would add other settings.
+        if (typeof body.key !== 'string' || !/^[A-Za-z0-9_-]{1,200}$/.test(body.key)) {
+          return Response.json({ error: 'missing or malformed key' }, { status: 400 })
+        }
         mkdirSync(STATE_DIR, { recursive: true })
         // Read existing .env, update or add ELEVENLABS_API_KEY
         let envContent = ''
@@ -725,7 +752,7 @@ Bun.serve({
         } else {
           envContent += `\nELEVENLABS_API_KEY=${body.key}`
         }
-        writeFileSync(ENV_FILE, envContent.trim() + '\n')
+        writeFileSync(ENV_FILE, envContent.trim() + '\n', { mode: 0o600 })
         // Update in-memory key immediately — no restart needed
         ELEVENLABS_KEY = body.key
         process.env.ELEVENLABS_API_KEY = body.key
