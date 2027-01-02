@@ -67,11 +67,16 @@ Dans `/home/argos/.claude/channels/visionclaude/` (propriétaire `argos`) :
 - La session Claude des lunettes tourne en `dontAsk` avec une liste blanche : elle peut répondre, lire les images reçues et les notes. Ni shell, ni écriture de fichiers, ni `bypassPermissions`.
 - Les images envoyées à Claude sont effacées du serveur au démarrage suivant après 7 jours. Les notes et photos gardées restent sur ton serveur tant que tu ne les supprimes pas.
 - Le jeton de la routine reste sur le serveur.
+- Le journal de l'app (`visionclaude.log`, visible dans Fichiers) n'écrit ni ce qui est entendu ni les réponses, sauf avec « Consigner ce qui est dit » dans les Réglages.
 - Aucun secret dans ce dépôt.
 
 ## Ce qui n'est pas vérifié
 
 Le projet est compilé et testé automatiquement (mots-clés, serveur), et ses écrans sont photographiés dans le simulateur. Ce que seul un vrai appareil montre (bouton des lunettes, photo, écran verrouillé, 4G, Sona, trains avec une clé) reste à éprouver ; [docs/PREUVE.md](docs/PREUVE.md) donne la marche à suivre.
+
+## Documents
+
+[Architecture](ARCHITECTURE.md) · [Feuille de route](ROADMAP.md) · [Capacités](CAPABILITIES.md) · [Tests](TESTING.md) · [Journal des changements](CHANGELOG.md) · [Composants tiers](THIRD_PARTY_NOTICES.md)
 
 ## Licence et crédits
 

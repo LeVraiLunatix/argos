@@ -1,69 +1,113 @@
-# Architecture
+# Architecture d'Argos
 
-## Data flow (Channel Mode)
+Ce document décrit d'abord **ce qui existe** (relevé dans le code, au commit `415ab04`), puis **la cible**. Rien de la cible n'est présenté comme fait.
+
+## 1. L'existant
+
+### Vue d'ensemble
 
 ```
-Meta glasses ──BT Classic or Wi-Fi──▶ iPhone app ──WebSocket (LAN)──▶ channel/server.ts ──MCP (stdio)──▶ Claude Code
-  camera frames                        RayBanManager                    ws://<mac-ip>:18790/ws            your session
-  mic (Bluetooth HFP)                  SpeechManager (on-device STT)    token required                    tools + skills
-                                                                              │
-  speakers ◀── HA voice / Apple TTS ◀─── reply tool ◀───────────────────────┘
+Ray-Ban Meta ──Bluetooth──▶ app iPhone ──Tailscale (WireGuard)──▶ serveur Ubuntu (OCI)
+  image, boutons (SDK DAT)    SwiftUI                              └─ systemd : argos.service
+  son (micro HFP, A2DP)       reconnaissance sur l'appareil            └─ tmux : claude (Claude Code)
+                              commandes traitées sur place                  └─ MCP stdio : channel/server.ts
+                                                                                 HTTP + WebSocket :18790
 ```
 
-1. **Glasses → iPhone.** Meta's Wearables Device Access Toolkit (`MWDATCore`, `MWDATCamera`, `MWDATInputs`, v1.1) streams camera frames on demand and reports button presses. Audio uses the glasses as a normal Bluetooth headset (HFP).
-2. **iPhone → Mac.** When you pause speaking (`speechPauseThreshold`, default 1.5 s), the app sends the transcript (plus one fresh JPEG frame if the request needs to see; `POST /upload`, multipart) to the channel server. Plain home commands go to Home Assistant instead (see below).
-3. **Mac → Claude.** `channel/server.ts` is an MCP server started by Claude Code (`start.sh` → `claude --dangerously-load-development-channels "server:visionclaude"`). It saves the image to `~/.claude/channels/visionclaude/inbox/` and pushes a channel notification into the running session.
-4. **Claude → glasses.** Claude calls the `reply` tool. The server broadcasts it over the WebSocket and the phone speaks it: with a Home Assistant TTS engine if one is chosen (`/api/tts_get_url`, WAV, streamed into `AVAudioEngine` by `WAVStreamPlayer` so it starts before the file is complete), otherwise Apple TTS.
+### Le trajet d'une question
 
-## Glasses lifecycle (`ios/ClaudeVision/Services/RayBanManager.swift`)
+1. `SpeechManager` écoute en continu (moteur audio jamais coupé pour survivre à l'écran verrouillé) et reconnaît sur l'iPhone.
+2. `SessionViewModel` filtre par mot d'activation (« Dis Argos »), puis `Intent.parse` traite sur place : notes, idées, photos, musique (Sona), trains (PRIM), tâches de fond.
+3. Le reste passe par Home Assistant si configuré, sinon par le serveur : WebSocket `/ws`, ou `POST /upload` pour une image de plus de 100 Ko. Une image est jointe si la phrase désigne quelque chose ou après un double appui.
+4. `channel/server.ts` pousse le message dans la session Claude Code par une notification « channel » MCP.
+5. Claude répond avec l'outil `reply` ; le serveur ajoute l'audio ElevenLabs s'il a une clé, et diffuse aux téléphones connectés.
+6. L'app lit la réponse : audio du serveur, voix Home Assistant, ElevenLabs ou voix iOS.
 
-1. **Register once.** `Wearables.shared.startRegistration()` opens Meta AI. Meta AI calls back via `claudevision://…?metaWearablesAction=register`, handled in `ClaudeVisionApp.onOpenURL`. With Developer Mode on and `MetaAppID = 0`, attestation is skipped.
-2. **Wait for a device.** An `AutoDeviceSelector` yields from `activeDeviceStream()`. A session is created only once a device is active; creating one earlier throws `noEligibleDevice`.
-3. **Let audio settle.** Wait until the input route is the glasses' HFP mic and has been stable for 2 s. Changing the audio route during session start makes the glasses answer "Device unavailable" until they're power-cycled.
-4. **Session → inputs.** `createSession` → `start()` → on `.started`, `addInputs` (capture button, touchpad, action button). The camera is **not** started here.
-5. **Camera on demand.** `startCamera()` (permission check → `addCamera(config:)` → `stream.start()`) runs on a capture-button double press or when the live transcript contains pointing words. `captureFrame()` waits for ~10 frames so exposure settles, never awaits the start itself (its permission check can stall while the phone is locked), and `stopCamera()` runs after 20 s idle.
-6. **Retry.** If the session stops on its own, retry up to 4 times (the counter resets after a successful stream), then show the power-cycle hint.
+### L'app iPhone (`ClaudeVision/ios`)
 
-## Listening (`Services/SpeechManager.swift`, `ViewModels/SessionViewModel.swift`)
+| Fichier | Rôle |
+|---|---|
+| `ViewModels/SessionViewModel.swift` | orchestrateur de tout l'état |
+| `Services/RayBanManager.swift` | SDK Meta DAT 1.1.0 : enregistrement, session, caméra à la demande, boutons |
+| `Services/CameraManager.swift` | caméra de l'iPhone, lecture de codes |
+| `Services/SpeechManager.swift`, `AudioSessionManager.swift` | reconnaissance, synthèse, routage audio |
+| `Services/ClaudeBridge.swift` | WebSocket, reconnexion, adresse maison ou extérieure |
+| `Services/ArgosServer.swift`, `CaptureStore.swift` | réglages du serveur, notes et photos gardées même hors ligne |
+| `Services/SonaClient.swift`, `TrainClient.swift`, `HomeAssistantClient.swift` | modules traités par le téléphone |
+| `Models/Intent.swift`, `WakeWord.swift` | commandes et mot d'activation en français |
+| `Views/` | quatre onglets (Accueil, Journal, Modules, Réglages) et l'écran assistant |
 
-- **The mic never turns off while connected.** `AVAudioEngine` and its input tap run continuously; only the `SFSpeechAudioBufferRecognitionRequest` starts and stops, and buffers are dropped while a reply plays. iOS lets a backgrounded app keep recording but often refuses to *start* recording again (`AVAudioEngine.start()` fails with `'what'`), so stopping the engine between requests made the app go deaf with the phone locked. The engine restarts itself on `AVAudioEngineConfigurationChange`.
-- **Recognition** is on-device. Apple ends a task after silence (`kAFAssistantErrorDomain 1110`); the app just starts a new one.
-- **Wake word mode.** Sentences are sent only if they start with the wake word (stripped, with common mishearings), or while "armed": after the bare wake word, a button press (10 s), or a reply ending in a question (8 s follow-up window).
-- **Chimes.** Rising = listening, two taps = sent, falling = stopped without sending.
-- **Background.** `UIBackgroundModes` audio + Bluetooth keep the app, WebSocket and glasses session alive with the screen locked.
-- **Log.** Every `print` also goes to `Documents/visionclaude.log` (`Services/FileLog.swift`).
+Secrets dans le trousseau : jeton du serveur, clé ElevenLabs, jeton Home Assistant, session Sona, clé PRIM.
 
-## Home Assistant fast path (`Services/HomeAssistantClient.swift`)
+### Le serveur (`vps/`, `ClaudeVision/channel`)
 
-Before a sentence goes to Claude, the app posts it to `api/conversation/process` with `agent_id: conversation.home_assistant` (the local intent matcher, 2.5 s timeout). An `action_done` or `query_answer` is spoken directly; anything else falls through to Claude. Sentences skip this path when they need to see (`needsVision`: this/that/here/it…, or a double press) or are personal questions (`isPersonalQuestion`), because the matcher is fuzzy and answers "what time is my appointment" with the current time. The token lives in the Keychain.
+- `vps/install.sh` : utilisateur `argos` sans sudo, Bun, Claude Code, Tailscale, deux unités systemd. Le script précise que la machine héberge d'autres services et n'y touche pas.
+- `vps/run.sh` : lance `claude` dans tmux, valide l'avertissement des « channels » de développement, sort si `/health` ne répond plus (systemd relance).
+- `argos-restart.timer` : session neuve à 4 h (Europe/Paris). **La conversation ne survit donc pas à la nuit.**
+- `vps/session/settings.local.json` : mode `dontAsk`, liste blanche ; ni shell, ni écriture, ni web ; secrets illisibles.
+- `channel/server.ts` : le seul serveur réseau.
 
-## Transport choice
-
-Meta's SDK uses Wi-Fi for camera streaming only when the app has the Hotspot Configuration + Wi-Fi Info entitlements **and** declares `_bonjour._tcp` in `NSBonjourServices`. Free Apple IDs can't get those entitlements, so by default the app leaves them out and the SDK streams over Bluetooth Classic (`com.meta.ar.wearable` external accessory). `VC_WIFI_STREAMING = YES` in `Config/Local.xcconfig` switches the entitlements file. `Base.xcconfig` turns it into `VC_WIFI_BONJOUR_SERVICE` (`_bonjour._tcp`, or a harmless duplicate `_http._tcp`), which Xcode writes into Info.plist's `NSBonjourServices` along with `VCWiFiStreaming`. This happens while Xcode processes the Info.plist, not in a script, so it can't be overwritten. At runtime `RayBanManager.usesWiFiStreaming` reads `VCWiFiStreaming`: Wi-Fi builds request 720×1280 at 30 fps, Bluetooth builds 504×896 at 15 fps. The SDK lowers resolution, then frame rate, on its own if the link can't keep up.
-
-## Home / away host selection (`Services/ClaudeBridge.swift`)
-
-`ClaudeConfig` holds `gatewayHost` (home) and an optional `awayHost` (e.g. the Mac's Tailscale MagicDNS name). ATS blocks plain HTTP to `100.x` CGNAT addresses (only private LAN ranges fall under `NSAllowsLocalNetworking`), so Info.plist has an `NSExceptionDomains` entry allowing insecure loads to `*.ts.net` only; WireGuard encrypts that hop. Before every connect and reconnect, `selectHost()` probes `/health` on both at the same time with a 2.5 s timeout and uses home if it answers, otherwise away. An `NWPathMonitor` reconnects when the phone's path changes between Wi-Fi and cellular, and a failed ping triggers a reconnect, so a socket left pointing at the home LAN IP doesn't hang after you leave. Uploads, audio URLs and `/chat` all go through the currently selected host. Settings saved by older builds still load because `ClaudeConfig` decodes each key with `decodeIfPresent`.
-
-## Configuration
-
-- `ios/project.yml`: XcodeGen spec. Run `xcodegen generate` (setup.sh does this).
-- `ios/Config/Base.xcconfig`: defaults (blank team, `com.example.visionclaude`, Bluetooth mode).
-- `ios/Config/Local.xcconfig`: your team, bundle ID and Wi-Fi option. Ignored by git.
-- `session/`: written by setup.sh with `.mcp.json` (absolute path to the channel server), a minimal `.claude/settings.local.json`, and `CLAUDE.md` from `session-template/`. Ignored by git.
-- `always-on/`: `run.sh` (Claude Code in a private tmux server, auto-answers the development-channel prompt), systemd user units (restart on exit, fresh start daily), example `.mcp.json` / `dontAsk` settings, and a home guide template. Channel server env: `VISIONCLAUDE_HOST` (bind address), `VISIONCLAUDE_NO_BROWSER`, `VISIONCLAUDE_REFERENCE_DIR` (where `save_reference` copies the latest frame).
-
-## Channel server endpoints
-
-| Path | Auth | Purpose |
+| Route | Accès | Rôle |
 |---|---|---|
-| `/health`, `/local-ip` | none | status, Mac IP for the dashboard |
-| `/token` | loopback peer only | dashboard reads the token |
-| `/ws` | token | phone ↔ Claude messages |
-| `/upload`, `/message` | token | phone → Claude |
-| `/files/<name>` | token | TTS audio for the phone |
-| `/activity`, `/config/tts`, `/send-sms` | token | dashboard features |
+| `/ws`, `/upload`, `/message` | jeton | messages du téléphone |
+| `/capture`, `/task`, `/app-config`, `/model` | jeton | notes, tâches de fond (routine Claude Code), réglages, modèle 3D |
+| `/files/*`, `/activity`, `/log`, `/config/tts` | jeton | audio, journal, clé ElevenLabs |
+| `/token`, `/setup-qr.svg` | boucle locale | configuration de l'app |
+| `/health`, `/local-ip`, `/` | libre | état et page de statut |
 
-## Gateway Mode (`server/`)
+État sur disque, sous `/home/argos/.claude/channels/visionclaude/` : jeton, `.env`, `captures/`, `inbox/` (images, 7 jours), `outbox/` (audio, 1 heure), `routine.json`. Il n'y a **pas de base de données** par défaut (SQLite facultatif pour un journal d'activité).
 
-A standalone Express server that calls the Anthropic API directly instead of going through Claude Code. It's unchanged from the original project and wasn't tested in this edition.
+Authentification Claude : le Claude Code officiel, non modifié, connecté avec le compte du propriétaire. Aucune clé d'API.
+
+### Hérité, non utilisé par le déploiement
+
+- `ClaudeVision/server/` : passerelle Express vers l'API Claude, du projet d'origine, jamais testée dans Argos.
+- `ClaudeVision/always-on/`, `setup.sh`, `start.sh` : installation sur Mac ou Linux du projet d'origine.
+
+Ils sont conservés ; leur retrait demande ton accord.
+
+### Forces et faiblesses relevées
+
+Forces : aucun port ouvert sur Internet, session Claude bridée, commandes locales utilisables sans serveur, photos et notes mises en file hors ligne.
+
+Faiblesses :
+
+| Sujet | État |
+|---|---|
+| Le serveur réseau vit **dans** la session Claude Code : si elle tombe ou n'est pas connectée au compte, tout tombe, y compris les notes | à corriger (Argos Cloud) |
+| « Channels » Claude Code en préversion de recherche, chargés avec un drapeau de développement | risque à suivre |
+| Un seul fournisseur d'IA, pas de réponse en flux | à faire |
+| Un seul jeton, partagé et non révocable ; pas de limite de débit | à faire |
+| HTTP et WS en clair dans le tunnel WireGuard | à faire (`tailscale serve`) |
+| Pas d'interruption de la réponse par la voix | à faire |
+| Écran Réglages d'un autre style ; sections modes, caméra et ElevenLabs jamais affichées | à faire |
+| Réponse vocale : le texte attend l'audio complet | à faire (flux) |
+
+## 2. La cible : Argos et Argos Cloud
+
+Principe : **ajouter à côté, ne rien remplacer** tant que le nouveau n'est pas éprouvé.
+
+```
+iPhone (matériel, interface, audio, caméra, traitements sur l'appareil, mode hors ligne)
+   │  WSS / HTTPS sur Tailscale (certificat ts.net, aucun port public)
+   ▼
+argos-cloud  (nouveau service Bun, utilisateur dédié, sans root)
+   ├─ appareils : un jeton par appareil, haché, révocable ; limite de débit
+   ├─ protocole : réponses en flux, annulation, reprise après coupure (numéros de séquence)
+   ├─ routeur d'IA
+   │     ├─ « claude-code » → channel/server.ts existant, inchangé
+   │     ├─ API Anthropic, compatibles OpenAI, Gemini, Ollama (clés côté serveur)
+   │     └─ repli si un fournisseur échoue
+   ├─ outils : clients MCP (stdio hébergés ici, ou HTTP distants), liste blanche, confirmation
+   ├─ mémoire : SQLite, contenu chiffré (AES-256-GCM), écriture explicite seulement
+   ├─ tâches et planifications, notifications (APNs)
+   └─ santé, métriques, journaux structurés, déploiement avec retour arrière
+```
+
+Décisions :
+
+- **Le chemin actuel reste le défaut** jusqu'à ce que le nouveau passe les mêmes essais. Revenir en arrière = arrêter un service.
+- **Claude Code** : on garde le binaire officiel et ta connexion. Les autres fournisseurs, et tout usage de l'Agent SDK, passent par des clés d'API ([politique d'Anthropic](https://code.claude.com/docs/en/legal-and-compliance)). Un abonnement grand public ne donne pas accès à une API.
+- **Outils MCP** : un contenu vu par la caméra ou renvoyé par un outil est une donnée, jamais une consigne ; toute action visible de l'extérieur demande une confirmation sur l'iPhone.
+- **Hors ligne** : notes, photos, commandes locales, et à terme le modèle Apple sur l'appareil, continuent sans serveur.
+- **Dimensionnement** : décidé après `vps/audit.sh`. Aucune ressource OCI payante sans ton accord.
